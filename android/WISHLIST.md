@@ -8,7 +8,7 @@ Status as of the `claude/beautiful-johnson-ib1iyr` branch. "Built" means written
 | 2 | Switch languages by sliding the space key | Built, Labs > Keyboard > Slide space to switch layout (off by default) |
 | 3 | High contrast theme | Built, Labs > Key colors > High contrast |
 | 4 | Haptics for long press and for release | Long press: already exists as Labs > Click when a hold opens. Release: built, Labs > Tick on every release |
-| 5 | Word suggestions are poor (the left slot is always the typed word in quotes) | Diagnosed, not fixed. See below |
+| 5 | Word suggestions are poor (the left slot is always the typed word in quotes) | Withdrawn: English autocomplete is fine. Only Hebrew (6) lacks suggestions |
 | 6 | Hebrew word suggestions | Researched, not started. See below |
 
 ## Notes on what was built
@@ -39,3 +39,7 @@ A first useful step that needs no model: while there is no model, show completio
 - **Hebrew dictation speed.** The first measurement on a phone was 28 s and 40 s for one word with the 574 MB model at Whisper's full 30 s window. The window is now sized to the speech. Still unmeasured. Other costs: loading and hashing the model on each process start, and Hex's repeat guard re-decoding.
 - **Quantized model.** `JoaoZaokk/ivrit-whisper-large-v3-turbo-ggml` q5_0, same SHA-256 as three other uploaders. Not reproduced from ivrit.ai's file (needs the `us.aws.cdn.hf.co` host allowed) and not checked on Hebrew speech.
 - **CI.** `.github/workflows/android-debug.yml` builds the debug APK and runs the JVM tests on pushes to `claude/**`.
+
+## Zipformer Fast model (proof of concept)
+
+Labs > Hebrew dictation > Fast model, off by default. It uses sherpa-onnx's prebuilt library, which imports dlopen, so `check-imports.cmake` exempts that one library from the dlopen and exports rules. Hex may not be listed on Google Play with this in the build. Before shipping, build sherpa-onnx and ONNX Runtime without dlopen or drop the option.

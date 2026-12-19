@@ -1,11 +1,25 @@
 # Fails the build if a native library imports a call that starts, replaces or traces a process, or loads a shared
 # object, or exports anything but JNI entry points.
+# PROOF OF CONCEPT EXEMPTION: sherpa-onnx's prebuilt library (Labs > Hebrew dictation > Fast model) links ONNX Runtime,
+# which imports dlopen, and exports more than JNI entry points. Only those two rules are skipped for it. It stays
+# barred from fork, exec, prctl and system. Hex may not be listed on Google Play with a dlopen import: before this
+# ships, build it without one or drop the Fast model.
+set(PREBUILT_ONNX FALSE)
+if(LIB MATCHES "libsherpa-onnx-jni\\.so$")
+    set(PREBUILT_ONNX TRUE)
+endif()
 execute_process(COMMAND "${NM}" -D --undefined-only "${LIB}" OUTPUT_VARIABLE imports COMMAND_ERROR_IS_FATAL ANY)
 foreach(name fork execlp execve prctl dlopen system)
+    if(PREBUILT_ONNX AND name STREQUAL "dlopen")
+        continue()
+    endif()
     if(imports MATCHES " U ${name}(@|\n)")
         message(FATAL_ERROR "${LIB} imports ${name}")
     endif()
 endforeach()
+if(PREBUILT_ONNX)
+    return()
+endif()
 execute_process(COMMAND "${NM}" -D --defined-only "${LIB}" OUTPUT_VARIABLE exports COMMAND_ERROR_IS_FATAL ANY)
 string(REGEX REPLACE "\n$" "" exports "${exports}")
 string(REPLACE "\n" ";" exports "${exports}")
