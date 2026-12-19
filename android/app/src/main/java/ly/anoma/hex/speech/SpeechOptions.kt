@@ -19,19 +19,27 @@ internal enum class Spoken(val code: String, val label: String, val hasModel: Bo
     Swedish("sv", "Svenska", hasModel = false), Turkish("tr", "Türkçe", hasModel = false),
     // Apple's Arabic keyboard's rows and holds, as iPhone Hex draws them (iOS KeyboardLanguage.swift, #2433):
     // Arabic writes without capitals, so shift types the same letters, and its digits are Eastern Arabic.
-    Arabic("ar", "العربية", hasModel = false, labs = true);
+    Arabic("ar", "العربية", hasModel = false, labs = true),
+    // Labs › Keyboard › Hebrew layout: the standard Israeli (SI 1452) letters on the QWERTY places. Hebrew writes without
+    // capitals, so shift types the same letters. Its digits are 0 to 9, so only the letters differ.
+    Hebrew("he", "עברית", hasModel = false, labs = true);
 
     // Whisper calls Bokmål "no"; the keyboard and its model use BCP 47 "nb".
     val layoutCode get() = if (this == Norwegian) "nb" else code
     companion object {
         fun matching(code: String?): Spoken? = when (code) {
             "no", "nb", "nn" -> Norwegian
+            // Android still reports Hebrew as the old "iw".
+            "he", "iw" -> Hebrew
             else -> entries.firstOrNull { it.code == code }
         }
         /** The layouts Keyboard › Keyboard layout offers: the Arabic one only while Labs › Keyboard › Arabic
          * layout is on, so the lab off hides it exactly as a shipped build does. */
-        fun available(arabicLayout: Boolean = false): List<Spoken> =
-            entries.filter { !it.labs || (it == Arabic && arabicLayout) }
+        fun available(arabicLayout: Boolean = false, hebrewLayout: Boolean = false): List<Spoken> =
+            entries.filter { enabled(it, arabicLayout, hebrewLayout) }
+        /** Whether [layout] may be drawn: every shipped layout, and a Labs one only while its own switch is on. */
+        fun enabled(layout: Spoken, arabicLayout: Boolean, hebrewLayout: Boolean) =
+            !layout.labs || (layout == Arabic && arabicLayout) || (layout == Hebrew && hebrewLayout)
     }
 }
 
@@ -51,11 +59,16 @@ internal enum class DictationLanguage(val code: String, val label: String, val l
     Swedish("sv", "Svenska", Spoken.Swedish), Turkish("tr", "Türkçe", Spoken.Turkish),
     // One entry for Mandarin in either script: Whisper has a single "zh". No layout or typing model: the text goes in as
     // the model writes it, and Polished closes it with "。" (SpokenText's ideographic ending).
-    Chinese("zh", "中文", null);
+    Chinese("zh", "中文", null),
+    // Whisper's "he". Stock Whisper small writes it, and Labs › Hebrew dictation swaps in ivrit.ai's Hebrew fine-tune of
+    // Whisper large-v3-turbo (see [SpeechOptions.ivrit]). Its layout is Labs › Keyboard › Hebrew layout.
+    Hebrew("he", "עברית", Spoken.Hebrew);
 
     companion object {
         fun matching(code: String?): DictationLanguage? = when (code) {
             "no", "nb", "nn" -> Norwegian
+            // Android still reports Hebrew as the old "iw".
+            "he", "iw" -> Hebrew
             else -> entries.firstOrNull { it.code == code }
         }
         /** Automatic: the keyboard's layout when one is chosen there, as iPhone dictation follows the
@@ -140,7 +153,14 @@ internal data class SpeechOptions(val style: Style, val spoken: DictationLanguag
                                    val replacements: List<WordReplacement> = emptyList(),
                                    /** Labs › Automatic listens for the language's candidates, [spoken] first: empty unless
                                     * Automatic is chosen with the lab on. One candidate decodes as the lab off does. */
-                                   val candidates: List<DictationLanguage> = emptyList()) {
+                                   val candidates: List<DictationLanguage> = emptyList(),
+                                   /** Labs › Hebrew dictation was on when the dictation started. */
+                                   val hebrewModel: Boolean = false) {
+    /** Whether this dictation goes to ivrit.ai's Hebrew model: the lab is on and Hebrew is the one language it may be
+     * written in. The fine-tune lost Whisper's language detection and translation, so Automatic choosing among several
+     * languages (Labs › Automatic listens for the language) and translation keep the standard model. The model must also
+     * be downloaded and fit in memory ([SpeechModel]); otherwise the standard model writes the Hebrew. */
+    val ivrit get() = hebrewModel && !translate && languages == listOf(DictationLanguage.Hebrew)
     /** The languages the standard model may write in, [spoken] first. */
     val languages get() = candidates.ifEmpty { listOf(spoken) }
     /** These options once the decode chose [heard] among [candidates]: the text is formatted and inserted in it, and it
@@ -184,14 +204,18 @@ internal class SpeechPreferences(private val context: Context) {
     // Keyboard › Keyboard layout when chosen there (null while the layout follows dictation).
     private val typing = context.getSharedPreferences("typing", Context.MODE_PRIVATE)
     private fun phoneLanguages() = systemLocales(context).map { it.language }
+    /** The layout pinned in Keyboard › Keyboard layout, unless it is a Labs one whose switch is off: it stays pinned, but
+     * does not steer dictation, so it can't make Automatic dictate Hebrew while Labs › Keyboard › Hebrew layout is off. */
+    private val pinnedLayout get() = Spoken.matching(typing.getString("layout", null))
+        ?.takeIf { Spoken.enabled(it, typing.getBoolean("arabicLayout", false), typing.getBoolean("hebrewLayout", false)) }
     /** The language Automatic dictates in without listening: the keyboard's layout's, else the phone's. */
     val automaticLanguage: DictationLanguage
-        get() = DictationLanguage.automatic(Spoken.matching(typing.getString("layout", null)), phoneLanguages())
+        get() = DictationLanguage.automatic(pinnedLayout, phoneLanguages())
     val spoken: DictationLanguage
         get() = language ?: automaticLanguage
     /** What setup's Language row says: what Automatic dictates in and why, from the same languages. */
     val phoneLanguage: PhoneLanguage
-        get() = phoneLanguage(language, Spoken.matching(typing.getString("layout", null)), systemLocales(context))
+        get() = phoneLanguage(language, pinnedLayout, systemLocales(context))
             .copy(listensAmong = candidates.takeIf { it.size > 1 } ?: emptyList())
     // Labs › Automatic listens for the language, on by default unless Faster English dictation is on.
     var listenForLanguage: Boolean
@@ -251,6 +275,10 @@ internal class SpeechPreferences(private val context: Context) {
     var fastEnglishOffByHand: Boolean
         get() = prefs.getBoolean("fastEnglishOffByHand", false)
         set(value) { prefs.edit().putBoolean("fastEnglishOffByHand", value).apply() }
+    // Labs › Hebrew dictation, off by default: Hebrew dictations use ivrit.ai's downloaded Hebrew model once it is there.
+    var hebrewModel: Boolean
+        get() = prefs.getBoolean("hebrewModel", false)
+        set(value) { prefs.edit().putBoolean("hebrewModel", value).apply() }
     // Labs › Pick the English model for this phone, off by default (ModelChoice).
     var pickModel: Boolean
         get() = prefs.getBoolean("pickModel", false)
@@ -288,6 +316,6 @@ internal class SpeechPreferences(private val context: Context) {
         val vocabulary = forcedSpellings(terms, learned, learnFixes, translated)
         return SpeechOptions(style, spoken, clean, translated, lowercase, endWithPeriod, formatLists, spokenPunctuation,
             vocabulary, fastEnglish, learned, learnFixes, recognitionHints(terms, learned, learnFixes, translated),
-            if (customVocabulary) wordReplacements else emptyList(), candidates)
+            if (customVocabulary) wordReplacements else emptyList(), candidates, hebrewModel)
     }
 }

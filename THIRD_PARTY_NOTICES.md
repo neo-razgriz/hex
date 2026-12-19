@@ -247,6 +247,10 @@ The Apache License 2.0. Hex downloads `ivrit-whisper-large-v3-turbo-Q8_0.gguf`
 from
 https://huggingface.co/adolan/ivrit-whisper-large-v3-turbo-gguf/tree/a12befaff80add995ac6a8fe10cbb7f38438c7b5
 and does not ship the weights.
+Hex for Android downloads `ggml-model.bin` (the same fine-tune in whisper.cpp's
+format, as ivrit.ai publishes it) from
+https://huggingface.co/ivrit-ai/whisper-large-v3-turbo-ggml/tree/2130c78e4a9cb4914cc4df91a1c3031407789705
+and does not ship the weights.
 
 License: https://www.apache.org/licenses/LICENSE-2.0
 

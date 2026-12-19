@@ -163,7 +163,7 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
     val selectedLanguage = remember(revision) { speech.language }
     val listening = selectedLanguage == null && automaticChoices.size > 1
     val languageList = automaticChoices.joinToString(stringResource(R.string.language_list_separator)) { it.label }
-    val selectedLayout = remember(revision) { typing.layout?.takeIf { !it.labs || (it == Spoken.Arabic && typing.arabicLayout) } }
+    val selectedLayout = remember(revision) { typing.layout?.takeIf { Spoken.enabled(it, typing.arabicLayout, typing.hebrewLayout) } }
     val height = remember(revision) { typing.height }
     // Labs › Keyboard › Custom height: its percent stands in for Height's step while it is on.
     val customHeight = remember(revision) { if (typing.customHeight) typing.customHeightPercent else null }
@@ -219,6 +219,9 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
     val compactGerman = remember(revision) { typing.compactGerman }
     val hungarianQwerty = remember(revision) { typing.hungarianQwerty }
     val arabicLayout = remember(revision) { typing.arabicLayout }
+    val hebrewLayout = remember(revision) { typing.hebrewLayout }
+    val hebrewModel = remember(revision) { speech.hebrewModel }
+    val hebrewDownload = ModelStore.hebrew.state.collectAsState().value
     val learnWords = remember(revision) { typing.learnWords }
     val adaptiveTouch = remember(revision) { typing.adaptiveTouch }
     val fastTaps = remember(revision) { typing.fastTaps }
@@ -546,6 +549,31 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                                     }
                                 }
                                 Rule()
+                                // Labs › Hebrew dictation: the download starts on its row, waits for Wi-Fi like the others, and
+                                // Hebrew keeps the standard model until the file is there and fits in memory.
+                                val hebrewSize = ModelStore.hebrew.megabytes
+                                Toggle(stringResource(R.string.hebrew_model), stringResource(R.string.hebrew_model_detail, hebrewSize),
+                                    hebrewModel, noteLines = Int.MAX_VALUE) {
+                                    speech.hebrewModel = it
+                                    // Off stops a download under way and drops its partial file, as faster English dictation does.
+                                    if (!it && hebrewDownload != ModelStore.State.Ready) ModelStore.hebrew.delete(context)
+                                }
+                                if (hebrewModel) {
+                                    Rule()
+                                    when (hebrewDownload) {
+                                        ModelStore.State.Available -> Entry(stringResource(R.string.fast_english_download, hebrewSize), value = "",
+                                            action = { ModelStore.hebrew.download(context) })
+                                        ModelStore.State.WaitingForWifi -> Entry(stringResource(R.string.fast_english_waiting_wifi, hebrewSize),
+                                            value = stringResource(R.string.model_use_mobile_data), action = { ModelStore.hebrew.useMobileData(context) }, titleLines = 2)
+                                        is ModelStore.State.Loading -> Entry(stringResource(R.string.fast_english_loading, hebrewSize, hebrewDownload.percent))
+                                        is ModelStore.State.Retry -> Entry(stringResource(fastEnglishProblem(hebrewDownload.problem)),
+                                            value = stringResource(R.string.model_try_again), action = { ModelStore.hebrew.download(context) })
+                                        ModelStore.State.Ready -> Entry(stringResource(R.string.fast_english_ready, hebrewSize),
+                                            value = stringResource(R.string.fast_english_delete),
+                                            action = { ModelStore.hebrew.delete(context); speech.hebrewModel = false })
+                                    }
+                                }
+                                Rule()
                                 // Labs › Pick the English model for this phone: off, nothing is measured or kept, and turning it
                                 // off deletes its numbers. A setting or download it already made stays, as an ordinary one.
                                 // On is a new request: an earlier by-hand off of faster English dictation no longer holds it.
@@ -725,6 +753,10 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                                 Toggle(stringResource(R.string.arabic_layout), stringResource(R.string.arabic_layout_detail),
                                     arabicLayout, noteLines = Int.MAX_VALUE) { typing.arabicLayout = it }
                                 Rule()
+                                // Labs › Keyboard › Hebrew layout: the same, for עברית.
+                                Toggle(stringResource(R.string.hebrew_layout), stringResource(R.string.hebrew_layout_detail),
+                                    hebrewLayout, noteLines = Int.MAX_VALUE) { typing.hebrewLayout = it }
+                                Rule()
                                 Toggle(stringResource(R.string.learn_words), stringResource(R.string.learn_words_detail),
                                     learnWords) { typing.learnWords = it }
                                 Rule()
@@ -881,7 +913,7 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                         val layout = page == Page.Layout
                         // Layouts and dictation languages are separate lists that happen to match today.
                         val choices: List<Triple<String?, Boolean, () -> Unit>> =
-                            if (layout) (listOf(null) + Spoken.available(arabicLayout)).map { Triple(it?.label, it == selectedLayout, { typing.layout = it }) }
+                            if (layout) (listOf(null) + Spoken.available(arabicLayout, hebrewLayout)).map { Triple(it?.label, it == selectedLayout, { typing.layout = it }) }
                             else (listOf(null) + DictationLanguage.entries).map { Triple(it?.label, it == selectedLanguage, { speech.language = it }) }
                         choices.forEachIndexed { i, (label, chosen, pick) ->
                             if (i != 0) Rule()

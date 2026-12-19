@@ -76,6 +76,9 @@ internal data class KeyboardPage(
      * its comma key's own mark. */
     val arabic: Boolean get() = letterLayout == "ar"
 
+    /** Whether the layout is Hebrew's (Labs › Keyboard › Hebrew layout): no digit hints, as its row 1 has eight keys. */
+    val hebrew: Boolean get() = letterLayout == "he"
+
     /** The digits the keys type: the layout's own set, Arabic's ١ to ٠ for العربية. */
     val digitSet: String get() = KeyboardLetters.digits(letterLayout)
 
@@ -103,7 +106,7 @@ internal data class KeyboardPage(
     /** Row 1's digit corner hint, or none while the number row already shows the digit, and none on Arabic's
      * letters: Arabic's row-1 keys hold their hamza seats and forms first, as Apple's Arabic keyboard's do. */
     fun hint(row: Int, index: Int): Char? =
-        if (digits != null || arabic) null else KeyboardLetters.digit(row, index, digitSet)
+        if (digits != null || arabic || hebrew) null else KeyboardLetters.digit(row, index, digitSet)
 }
 
 /** Sizes in dp, measured from Gboard on a Pixel 8 emulator (API 36, 411 dp wide, default
