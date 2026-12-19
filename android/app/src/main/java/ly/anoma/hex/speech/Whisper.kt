@@ -198,17 +198,19 @@ internal object SpeechModel {
 
     private fun decodeStandard(app: Context, pcm: ShortArray, count: Int, language: String, translate: Boolean, prompt: String?, job: Long,
                                ivrit: Boolean = false, full: Boolean = false): String? {
-        // ivrit.ai's model, when asked for, downloaded and it fits. Otherwise today's model writes the Hebrew. Its decode
-        // keeps Whisper's full encoder window (small = false, as the bundled tiny model does): the shortened window was only
-        // checked with Whisper small, and the fine-tune has to be measured before it is given one.
-        val small = if (ivrit && loadHebrew(app, full)) false else load(app)
+        // ivrit.ai's model, when asked for, downloaded and it fits. Otherwise today's model writes the Hebrew. Both take
+        // the encoder window sized to the speech (small = true): at Whisper's full 30 s window a one word dictation cost the
+        // 32 layer encoder 30 s of audio, and took half a minute on a phone. That window was only checked on Whisper small,
+        // so the fine-tune's accuracy with it still has to be compared against the full window.
+        val usingIvrit = ivrit && loadHebrew(app, full)
+        val small = if (usingIvrit) true else load(app)
         ensurePool()
         decodeStarts()
         // whisper.cpp's timings belong to this decode only once one ran; with no model they are an earlier one's.
         if (handle != 0L) whisperRan = true
         var bytes = if (handle != 0L) Whisper.decode(handle, small, pcm, count, threads, language, translate, prompt, job) else null
         // Unusable downloaded weights are removed and fall back to the bundled model.
-        if (bytes == null && small && abandoned != job) {
+        if (bytes == null && small && !usingIvrit && abandoned != job) {
             unload()
             ModelStore.small.delete(app)
             if (open(app, null)) { whisperRan = true; bytes = Whisper.decode(handle, false, pcm, count, threads, language, translate, prompt, job) }
