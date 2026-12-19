@@ -66,6 +66,17 @@ internal class ModelStore private constructor(private val name: String, private 
         val hebrewQuantized = ModelStore("ivrit-whisper-large-v3-turbo-q5_0", 574041195L, "6c1da92e8e41dd64b8cc402eee7eb7a433d2152567e1a4d9cf181fefcc67a572",
             "https://huggingface.co/JoaoZaokk/ivrit-whisper-large-v3-turbo-ggml/resolve/7caf56da903afb6adf616b56ac4bbe59485e15aa/ggml-ivrit-whisper-large-v3-turbo-q5_0.bin", "bin",
             wifiFirst = true)
+        /** Labs › Hebrew dictation › Fast model: ivrit.ai's Zipformer2 66M (CC-BY-4.0), the int8 files it publishes for
+         * sherpa-onnx, at ivrit.ai's own revision. Four small files that [Zipformer] treats as one download. */
+        private const val ZIPFORMER = "https://huggingface.co/ivrit-ai/zipformer2-66m-streaming-he/resolve/ee769a2a13b887f91572eec349458bfb0fe79e7a/sherpa-onnx/"
+        val zipformerEncoder = ModelStore("zipformer-he-encoder", 70478964L, "6c6febcb74a09435315a1d872a6539f6e7fc2c333533f14c74edc0e85c49ffcd",
+            ZIPFORMER + "encoder.int8.onnx", "onnx", wifiFirst = true)
+        val zipformerDecoder = ModelStore("zipformer-he-decoder", 1049105L, "feb03e7c8aa761593a9284a6fa1e91259be3702de75f630062256c1a59c5a906",
+            ZIPFORMER + "decoder.int8.onnx", "onnx", wifiFirst = true)
+        val zipformerJoiner = ModelStore("zipformer-he-joiner", 771805L, "1d2c6d8e6dabc5eb52de52e95718e9bdfbffbfe7ead3808fb5ffd74e83bd9cae",
+            ZIPFORMER + "joiner.int8.onnx", "onnx", wifiFirst = true)
+        val zipformerTokens = ModelStore("zipformer-he-tokens", 17086L, "e4ebb5e72a6aeef47437a55fa2308ebbedb7c51c557de7a89bf965c23ea9af4a",
+            ZIPFORMER + "tokens.txt", "txt", wifiFirst = true)
         /** Hebrew's models in the order [fullPrecision] chooses them: the chosen one first, the other as the fallback. */
         fun hebrewModels(fullPrecision: Boolean) = if (fullPrecision) listOf(hebrew, hebrewQuantized) else listOf(hebrewQuantized, hebrew)
     }

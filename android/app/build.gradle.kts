@@ -45,6 +45,49 @@ val prepareSpeechModel by tasks.registering {
     }
 }
 
+// Labs › Hebrew dictation › Fast model runs ivrit.ai's Zipformer through sherpa-onnx. Its prebuilt arm64 JNI library
+// (onnxruntime linked in) is fetched at build time, pinned by SHA-256 like the bundled model, and only its
+// libsherpa-onnx-jni.so is packaged. Its Kotlin API is copied into src/main/java/com/k2fsa/sherpa/onnx.
+val sherpaArchive = layout.buildDirectory.file("downloads/sherpa-onnx-v1.12.9-android.tar.bz2")
+val sherpaSha256 = "b288849fad63ac17f3a0736215d2470d7833361104e4f80e5a42a1975d436676"
+val downloadSherpa by tasks.registering {
+    val url = "https://huggingface.co/csukuangfj/sherpa-onnx-libs/resolve/main/1.12.9/sherpa-onnx-v1.12.9-android-static-link-onnxruntime.tar.bz2"
+    inputs.property("url", url)
+    inputs.property("sha256", sherpaSha256)
+    outputs.file(sherpaArchive)
+    doLast {
+        val file = sherpaArchive.get().asFile
+        file.parentFile.mkdirs()
+        val part = Files.createTempFile(file.parentFile.toPath(), "sherpa", ".part")
+        try {
+            val digest = MessageDigest.getInstance("SHA-256")
+            URI(url).toURL().openConnection().apply {
+                connectTimeout = 30_000
+                readTimeout = 120_000
+            }.getInputStream().use { stream ->
+                DigestInputStream(stream, digest).use { input ->
+                    Files.newOutputStream(part).use { output -> input.copyTo(output) }
+                }
+            }
+            check(digest.digest().joinToString("") { "%02x".format(it) } == sherpaSha256) { "sherpa-onnx library checksum mismatch" }
+            Files.move(part, file.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        } finally {
+            Files.deleteIfExists(part)
+        }
+    }
+}
+val sherpaLibs = layout.buildDirectory.dir("generated/sherpa/jniLibs")
+val prepareSherpa by tasks.registering(Sync::class) {
+    dependsOn(downloadSherpa)
+    from(tarTree(resources.bzip2(sherpaArchive))) {
+        include("**/arm64-v8a/libsherpa-onnx-jni.so")
+        eachFile { path = "arm64-v8a/$name" }
+    }
+    includeEmptyDirs = false
+    into(sherpaLibs)
+    doLast { check(sherpaLibs.get().file("arm64-v8a/libsherpa-onnx-jni.so").asFile.isFile) { "libsherpa-onnx-jni.so not found in the archive" } }
+}
+
 // Labs › Dictation sounds plays desktop Hex's own sound sets, read from the repository rather than copied: the
 // dictation sounds of each set only (none of the onboarding sounds), as assets/sounds/<set>/<sound>.wav.
 val soundAssets = layout.buildDirectory.dir("generated/sounds/assets")
@@ -167,6 +210,7 @@ android {
     androidResources { noCompress += listOf("bin", "hextm", "valid", "capitals", "spellings", "wav") }
     sourceSets["main"].assets.srcDir(modelAssets)
     sourceSets["main"].assets.srcDir(soundAssets)
+    sourceSets["main"].jniLibs.srcDir(sherpaLibs)
     // The same plain-text Android policy ships in Settings and in the Play listing drafts.
     sourceSets["main"].assets.srcDir(rootProject.file("play/policy"))
     // The Hex words file's shared cases, read by path rather than copied (docs/specs/hex-words.md).
@@ -214,7 +258,7 @@ val verifyTypingModels by tasks.registering {
         }
     }
 }
-tasks.named("preBuild").configure { dependsOn(prepareSpeechModel, prepareDictationSounds, verifyInter, verifyTypingModels) }
+tasks.named("preBuild").configure { dependsOn(prepareSpeechModel, prepareDictationSounds, prepareSherpa, verifyInter, verifyTypingModels) }
 // Every native library the APK ships, Hex's own and AndroidX's prebuilt ones, gets the check Hex's get when they are built
 // (src/main/cpp/check-imports.cmake): no call that starts, replaces or traces a process or loads a shared object, and
 // nothing exported but JNI entry points.

@@ -17,3 +17,6 @@
     public static int wtf(...);
     public static int println(...);
 }
+
+# libsherpa-onnx-jni (Labs › Hebrew dictation › Fast model) reads these classes' fields and methods by name.
+-keep class com.k2fsa.sherpa.onnx.** { *; }

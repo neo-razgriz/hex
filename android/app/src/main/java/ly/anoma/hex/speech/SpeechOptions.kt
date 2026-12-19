@@ -157,7 +157,8 @@ internal data class SpeechOptions(val style: Style, val spoken: DictationLanguag
                                    /** Labs › Hebrew dictation was on when the dictation started. */
                                    val hebrewModel: Boolean = false,
                                    /** Labs › Hebrew dictation's choice of the full precision file over the smaller quantized one. */
-                                   val hebrewFullPrecision: Boolean = false) {
+                                   val hebrewFullPrecision: Boolean = false,
+                                   val hebrewFast: Boolean = false) {
     /** Whether this dictation goes to ivrit.ai's Hebrew model: the lab is on and Hebrew is the one language it may be
      * written in. The fine-tune lost Whisper's language detection and translation, so Automatic choosing among several
      * languages (Labs › Automatic listens for the language) and translation keep the standard model. The model must also
@@ -282,6 +283,10 @@ internal class SpeechPreferences(private val context: Context) {
         get() = prefs.getBoolean("hebrewModel", false)
         set(value) { prefs.edit().putBoolean("hebrewModel", value).apply() }
     // Labs › Hebrew dictation › Full precision model: the unquantized file instead of the smaller quantized one (the default).
+    /** Labs › Hebrew dictation › Fast model: ivrit.ai's small Zipformer first, the Whisper model when it isn't there. */
+    var hebrewFast: Boolean
+        get() = prefs.getBoolean("hebrewFast", false)
+        set(value) { prefs.edit().putBoolean("hebrewFast", value).apply() }
     var hebrewFullPrecision: Boolean
         get() = prefs.getBoolean("hebrewFullPrecision", false)
         set(value) { prefs.edit().putBoolean("hebrewFullPrecision", value).apply() }
@@ -322,6 +327,6 @@ internal class SpeechPreferences(private val context: Context) {
         val vocabulary = forcedSpellings(terms, learned, learnFixes, translated)
         return SpeechOptions(style, spoken, clean, translated, lowercase, endWithPeriod, formatLists, spokenPunctuation,
             vocabulary, fastEnglish, learned, learnFixes, recognitionHints(terms, learned, learnFixes, translated),
-            if (customVocabulary) wordReplacements else emptyList(), candidates, hebrewModel, hebrewFullPrecision)
+            if (customVocabulary) wordReplacements else emptyList(), candidates, hebrewModel, hebrewFullPrecision, hebrewFast)
     }
 }

@@ -119,6 +119,7 @@ class MainActivity : ComponentActivity() {
         ModelStore.english.refresh(this)
         ModelStore.hebrew.refresh(this)
         ModelStore.hebrewQuantized.refresh(this)
+        Zipformer.refresh(this)
         setContent {
             HexTheme {
                 BackHandler(page == 2) { go(1) }

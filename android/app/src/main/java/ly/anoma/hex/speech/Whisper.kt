@@ -35,7 +35,7 @@ internal interface Recognizer {
 internal const val LOW_MEMORY_NOTE = "Low on memory: used standard dictation."
 
 internal class LocalSpeech(private val app: Context) : Recognizer {
-    override fun prepare(options: SpeechOptions) = SpeechModel.prepare(app, engineFor(options), options.ivrit, options.hebrewFullPrecision)
+    override fun prepare(options: SpeechOptions) = SpeechModel.prepare(app, engineFor(options), options.ivrit, options.hebrewFullPrecision, options.hebrewFast)
     override fun decode(pcm: ShortArray, count: Int, options: SpeechOptions, job: Long): Heard {
         val decoded = SpeechModel.decode(app, pcm, count, options, job)
         return Heard(decoded.text, if (decoded.lowMemory && lowMemoryNoteDue()) LOW_MEMORY_NOTE else null,
@@ -115,9 +115,12 @@ internal object SpeechModel {
     /** Models opened since the process started (today's or the faster one), so a caller can tell whether a load read one. */
     private var opened = 0L
 
-    @Synchronized fun prepare(app: Context, engine: Engine, ivrit: Boolean = false, full: Boolean = false): Boolean {
+    @Synchronized fun prepare(app: Context, engine: Engine, ivrit: Boolean = false, full: Boolean = false, fast: Boolean = false): Boolean {
         val before = opened
-        if (engine == Engine.Standard || openEnglish(app) != null) { if (!(ivrit && loadHebrew(app, full))) load(app); ensurePool() }
+        if (engine == Engine.Standard || openEnglish(app) != null) {
+            if (!(ivrit && fast && Zipformer.load(app, threads)) && !(ivrit && loadHebrew(app, full))) load(app)
+            ensurePool()
+        }
         keep()
         return opened != before
     }
@@ -147,7 +150,7 @@ internal object SpeechModel {
         val decoded = transcribe(engineFor(options), pcm, count, { abandoned == job },
             english = { audio, n -> openEnglish(app) ?: decodeEnglish(app, audio, n, options.recognitionHints, job) },
             standard = { audio, n -> decodeStandard(app, audio, n, options.languages.joinToString(",") { it.code }, options.translate,
-                whisperPrompt(options.recognitionHints), job, options.ivrit, options.hebrewFullPrecision) })
+                whisperPrompt(options.recognitionHints), job, options.ivrit, options.hebrewFullPrecision, options.hebrewFast) })
         val ended = System.nanoTime()
         val started = if (decodeAt != 0L) decodeAt else ended
         val processor = cpuMs().let { if (it < 0 || decodeCpu < 0) -1L else it - decodeCpu }
@@ -197,11 +200,13 @@ internal object SpeechModel {
     }
 
     private fun decodeStandard(app: Context, pcm: ShortArray, count: Int, language: String, translate: Boolean, prompt: String?, job: Long,
-                               ivrit: Boolean = false, full: Boolean = false): String? {
+                               ivrit: Boolean = false, full: Boolean = false, fast: Boolean = false): String? {
         // ivrit.ai's model, when asked for, downloaded and it fits. Otherwise today's model writes the Hebrew. Both take
         // the encoder window sized to the speech (small = true): at Whisper's full 30 s window a one word dictation cost the
         // 32 layer encoder 30 s of audio, and took half a minute on a phone. That window was only checked on Whisper small,
         // so the fine-tune's accuracy with it still has to be compared against the full window.
+        // Labs › Hebrew dictation › Fast model: ivrit.ai's Zipformer first. When it is missing or fails, the Whisper path below runs.
+        if (ivrit && fast && Zipformer.load(app, threads)) Zipformer.decode(pcm, count)?.let { return it }
         val usingIvrit = ivrit && loadHebrew(app, full)
         val small = if (usingIvrit) true else load(app)
         ensurePool()
@@ -268,7 +273,7 @@ internal object SpeechModel {
     /** Frees the model off the caller's thread (it may wait for a dictation in progress). */
     fun releaseSoon() { timer.execute(::release) }
 
-    @Synchronized private fun release() { pending?.cancel(false); pending = null; unload(); freeEnglish() }
+    @Synchronized private fun release() { pending?.cancel(false); pending = null; unload(); freeEnglish(); Zipformer.free() }
 
     /** Returns whether the downloaded model is the one loaded. */
     private fun load(app: Context): Boolean {

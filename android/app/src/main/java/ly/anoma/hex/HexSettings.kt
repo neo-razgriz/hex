@@ -229,6 +229,8 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
     val hebrewFullState = ModelStore.hebrew.state.collectAsState().value
     val hebrewQuantizedState = ModelStore.hebrewQuantized.state.collectAsState().value
     val hebrewDownload = if (hebrewFull) hebrewFullState else hebrewQuantizedState
+    val hebrewFast = remember(revision) { speech.hebrewFast }
+    val zipformerState = Zipformer.state.collectAsState(ModelStore.State.Available).value
     val learnWords = remember(revision) { typing.learnWords }
     val adaptiveTouch = remember(revision) { typing.adaptiveTouch }
     val fastTaps = remember(revision) { typing.fastTaps }
@@ -571,6 +573,30 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                                     }
                                 }
                                 if (hebrewModel) {
+                                    Rule()
+                                    // The Fast model is ivrit.ai's small Zipformer: Hebrew dictations use it first, and the Whisper model
+                                    // below is what they fall back to when it is missing or fails.
+                                    val zipformerSize = Zipformer.megabytes
+                                    Toggle(stringResource(R.string.hebrew_fast), stringResource(R.string.hebrew_fast_detail, zipformerSize),
+                                        hebrewFast, noteLines = Int.MAX_VALUE) {
+                                        speech.hebrewFast = it
+                                        if (!it && zipformerState != ModelStore.State.Ready) Zipformer.delete(context)
+                                    }
+                                    if (hebrewFast) {
+                                        Rule()
+                                        when (zipformerState) {
+                                            ModelStore.State.Available -> Entry(stringResource(R.string.fast_english_download, zipformerSize), value = "",
+                                                action = { Zipformer.download(context) })
+                                            ModelStore.State.WaitingForWifi -> Entry(stringResource(R.string.fast_english_waiting_wifi, zipformerSize),
+                                                value = stringResource(R.string.model_use_mobile_data), action = { Zipformer.useMobileData(context) }, titleLines = 2)
+                                            is ModelStore.State.Loading -> Entry(stringResource(R.string.fast_english_loading, zipformerSize, zipformerState.percent))
+                                            is ModelStore.State.Retry -> Entry(stringResource(fastEnglishProblem(zipformerState.problem)),
+                                                value = stringResource(R.string.model_try_again), action = { Zipformer.download(context) })
+                                            ModelStore.State.Ready -> Entry(stringResource(R.string.fast_english_ready, zipformerSize),
+                                                value = stringResource(R.string.fast_english_delete),
+                                                action = { Zipformer.delete(context); speech.hebrewFast = false })
+                                        }
+                                    }
                                     Rule()
                                     // The smaller quantized model is the default. Full precision is the unquantized file: larger, and it
                                     // needs more memory. Each is its own download, and switching keeps the other's file.

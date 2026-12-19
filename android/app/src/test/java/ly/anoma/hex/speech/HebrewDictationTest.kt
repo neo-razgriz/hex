@@ -69,4 +69,30 @@ class HebrewDictationTest {
         assertFalse(options(hebrewModel = false).copy(hebrewFullPrecision = true).ivrit)
         assertFalse(SpeechOptions(Style.Polished, DictationLanguage.Hebrew, clean = true, translate = false).hebrewFullPrecision)
     }
+
+    private val sizes = listOf(100L, 10L, 5L, 5L)
+    private fun combined(vararg states: ModelStore.State) = Zipformer.combined(states.toList(), sizes)
+
+    @Test fun zipformerIsOffAndItsFilesArePinned() {
+        assertFalse(SpeechOptions(Style.Polished, DictationLanguage.Hebrew, clean = true, translate = false).hebrewFast)
+        val stores = listOf(ModelStore.zipformerEncoder, ModelStore.zipformerDecoder, ModelStore.zipformerJoiner, ModelStore.zipformerTokens)
+        assertEquals(70478964L + 1049105L + 771805L + 17086L, stores.sumOf { it.bytes })
+        assertEquals(72, Zipformer.megabytes)
+        // Each file is told apart on disk by name, so one cannot stand in for another.
+        assertEquals(4, stores.map { it.fileName }.toSet().size)
+    }
+
+    @Test fun zipformerDownloadReadsAsOne() {
+        val ready = ModelStore.State.Ready
+        val none = ModelStore.State.Available
+        assertEquals(ModelStore.State.Available, combined(none, none, none, none))
+        assertEquals(ModelStore.State.Ready, combined(ready, ready, ready, ready))
+        // The share is by bytes, and never 100 before every file is there.
+        assertEquals(ModelStore.State.Loading(83), combined(ready, none, none, none))
+        assertEquals(ModelStore.State.Loading(95), combined(ready, ready, ready, ModelStore.State.Loading(0)))
+        assertEquals(ModelStore.State.Loading(99), combined(ready, ready, ready, ModelStore.State.Loading(100)))
+        assertTrue(combined(ready, ModelStore.State.Loading(50), none, none) is ModelStore.State.Loading)
+        assertEquals(ModelStore.State.WaitingForWifi, combined(ModelStore.State.WaitingForWifi, none, none, none))
+        assertEquals(ModelStore.State.Retry(ModelStore.Problem.Connection), combined(ready, ModelStore.State.Retry(ModelStore.Problem.Connection), none, none))
+    }
 }
