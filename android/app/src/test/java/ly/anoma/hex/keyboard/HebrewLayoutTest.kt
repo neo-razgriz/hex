@@ -38,13 +38,13 @@ class HebrewLayoutTest {
 
     @Test fun israeliRowsWithEveryLetterAndFinalForm() {
         val hebrew = page()
-        assertEquals(listOf("קראטוןםפ", "שדגכעיחלךף", "זסבהנמצתץ"), hebrew.lines)
-        // The 22 letters and the 5 final forms, each once.
+        assertEquals(listOf("'קראטוןםפ", "שדגכעיחלךף", "זסבהנמצתץ"), hebrew.lines)
+        // The apostrophe, the 22 letters and the 5 final forms, each once.
         val all = hebrew.lines.joinToString("")
-        assertEquals(27, all.length)
-        assertEquals(27, all.toSet().size)
-        assertEquals("אבגדהוזחטיכלמנסעפצקרשת".toSet() + "ךםןףץ".toSet(), all.toSet())
-        // Row 2 is the widest at ten, so row 3's nine leave half a letter for shift and delete.
+        assertEquals(28, all.length)
+        assertEquals(28, all.toSet().size)
+        assertEquals("'אבגדהוזחטיכלמנסעפצקרשת".toSet() + "ךםןףץ".toSet(), all.toSet())
+        // Row 1 has nine keys and is centred. Row 2 is the widest at ten, so row 3's nine leave half a letter for shift and delete.
         assertEquals(0.5f, KeyboardMetrics.sideWidth(hebrew, hebrew.lines))
     }
 
@@ -55,11 +55,12 @@ class HebrewLayoutTest {
         assertEquals(KeyboardLetters.DIGITS, page(symbols = true).lines[0])
         assertEquals(",", letters.commaText)
         assertEquals(".", letters.periodText)
-        // Row 1 has eight keys, so there are no digit corner hints on it.
+        // Row 1 has nine keys, so 0 would have none: no digit corner hints on it.
         assertNull(letters.hint(0, 0))
     }
 
-    @Test fun hebrewLettersHoldNothingAndHaveNoCase() {
+    @Test fun hebrewLettersHoldNothingButTheApostropheHoldsGeresh() {
+        assertEquals(listOf("'", "׳", "״"), LetterFeedback.options('\'', "he"))
         assertEquals(emptyList<String>(), LetterFeedback.options('ש', "he"))
         assertEquals(emptyList<String>(), LetterFeedback.holds('ק', "he", page().hint(0, 0)))
     }

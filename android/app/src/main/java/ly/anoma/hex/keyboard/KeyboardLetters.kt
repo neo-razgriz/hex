@@ -34,10 +34,11 @@ internal object KeyboardLetters {
         // 11, 11 and 9 letters. The hamza seats and the forms a letter takes are its held options
         // (LetterFeedback), and ، ؛ ؟ are its punctuation (KeyboardLayout).
         "ar" to listOf("ضصثقفغعهخحج", "شسيبلاتنمكة", "ءظطذدزروى"),
-        // Labs › Keyboard › Hebrew layout: the standard Israeli keyboard (SI 1452) on the QWERTY places, E to P, A to ; and
-        // Z to ., 8, 10 and 9 letters, each in the order the keys sit left to right on screen, as Arabic's are. The five
-        // final forms ך ם ן ף ץ have keys of their own. Row 1 is centred, and shift and delete are half a letter wide.
-        "he" to listOf("קראטוןםפ", "שדגכעיחלךף", "זסבהנמצתץ"),
+        // Labs › Keyboard › Hebrew layout: the standard Israeli keyboard (SI 1452) on the QWERTY places, as SwiftKey draws it
+        // on a phone: an apostrophe (W) then E to P, A to ; and Z to ., 9, 10 and 9 keys, each in the order the keys sit
+        // left to right on screen, as Arabic's are. The five final forms ך ם ן ף ץ have keys of their own. Row 1 is
+        // centred, and shift and delete are half a key wide.
+        "he" to listOf("'קראטוןםפ", "שדגכעיחלךף", "זסבהנמצתץ"),
     )
 
     /** Arabic's Eastern Arabic digits, in the same order as [DIGITS], as Apple's Arabic keyboard types them. */

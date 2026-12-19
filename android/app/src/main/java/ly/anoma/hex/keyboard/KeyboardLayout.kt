@@ -76,7 +76,7 @@ internal data class KeyboardPage(
      * its comma key's own mark. */
     val arabic: Boolean get() = letterLayout == "ar"
 
-    /** Whether the layout is Hebrew's (Labs › Keyboard › Hebrew layout): no digit hints, as its row 1 has eight keys. */
+    /** Whether the layout is Hebrew's (Labs › Keyboard › Hebrew layout): no digit hints: its row 1 has nine keys, so 0 would have none. */
     val hebrew: Boolean get() = letterLayout == "he"
 
     /** The digits the keys type: the layout's own set, Arabic's ١ to ٠ for العربية. */

@@ -187,6 +187,9 @@ internal class LetterFeedback(private val host: ViewGroup, private val paints: K
                     'u' -> "uûùúū"; 'c' -> "cćč"; 's' -> "sßśš"; 'n' -> "nñń"; 'y' -> "yÿ"; 'z' -> "zžźż"; 'l' -> "lł"
                     else -> null
                 }
+                // Hebrew has no capitals and no accents. Its apostrophe key (geresh, as SwiftKey's first key on row 1) holds
+                // the geresh and gershayim Hebrew writes abbreviations and foreign sounds with.
+                "he" -> when (lower) { '\'' -> "'׳״"; else -> null }
                 else -> accents[lower]
             }
             return raw.orEmpty().map { (if (c.isUpperCase()) (if (it == 'ß') 'ẞ' else LetterCase.upper(it, language)) else it).toString() }
