@@ -118,6 +118,7 @@ class MainActivity : ComponentActivity() {
         ModelStore.small.refresh(this)
         ModelStore.english.refresh(this)
         ModelStore.hebrew.refresh(this)
+        ModelStore.hebrewQuantized.refresh(this)
         setContent {
             HexTheme {
                 BackHandler(page == 2) { go(1) }

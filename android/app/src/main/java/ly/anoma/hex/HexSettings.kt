@@ -221,7 +221,11 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
     val arabicLayout = remember(revision) { typing.arabicLayout }
     val hebrewLayout = remember(revision) { typing.hebrewLayout }
     val hebrewModel = remember(revision) { speech.hebrewModel }
-    val hebrewDownload = ModelStore.hebrew.state.collectAsState().value
+    val hebrewFull = remember(revision) { speech.hebrewFullPrecision }
+    val hebrewStore = if (hebrewFull) ModelStore.hebrew else ModelStore.hebrewQuantized
+    val hebrewFullState = ModelStore.hebrew.state.collectAsState().value
+    val hebrewQuantizedState = ModelStore.hebrewQuantized.state.collectAsState().value
+    val hebrewDownload = if (hebrewFull) hebrewFullState else hebrewQuantizedState
     val learnWords = remember(revision) { typing.learnWords }
     val adaptiveTouch = remember(revision) { typing.adaptiveTouch }
     val fastTaps = remember(revision) { typing.fastTaps }
@@ -551,26 +555,36 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                                 Rule()
                                 // Labs › Hebrew dictation: the download starts on its row, waits for Wi-Fi like the others, and
                                 // Hebrew keeps the standard model until the file is there and fits in memory.
-                                val hebrewSize = ModelStore.hebrew.megabytes
-                                Toggle(stringResource(R.string.hebrew_model), stringResource(R.string.hebrew_model_detail, hebrewSize),
+                                val hebrewSize = hebrewStore.megabytes
+                                Toggle(stringResource(R.string.hebrew_model),
+                                    stringResource(R.string.hebrew_model_detail, ModelStore.hebrewQuantized.megabytes, ModelStore.hebrew.megabytes),
                                     hebrewModel, noteLines = Int.MAX_VALUE) {
                                     speech.hebrewModel = it
-                                    // Off stops a download under way and drops its partial file, as faster English dictation does.
-                                    if (!it && hebrewDownload != ModelStore.State.Ready) ModelStore.hebrew.delete(context)
+                                    // Off stops a download under way and drops its partial file, as faster English dictation does. A
+                                    // finished one stays until Delete download.
+                                    if (!it) {
+                                        if (hebrewFullState != ModelStore.State.Ready) ModelStore.hebrew.delete(context)
+                                        if (hebrewQuantizedState != ModelStore.State.Ready) ModelStore.hebrewQuantized.delete(context)
+                                    }
                                 }
                                 if (hebrewModel) {
                                     Rule()
+                                    // The smaller quantized model is the default. Full precision is the unquantized file: larger, and it
+                                    // needs more memory. Each is its own download, and switching keeps the other's file.
+                                    Toggle(stringResource(R.string.hebrew_full), stringResource(R.string.hebrew_full_detail, ModelStore.hebrew.megabytes),
+                                        hebrewFull, noteLines = Int.MAX_VALUE) { speech.hebrewFullPrecision = it }
+                                    Rule()
                                     when (hebrewDownload) {
                                         ModelStore.State.Available -> Entry(stringResource(R.string.fast_english_download, hebrewSize), value = "",
-                                            action = { ModelStore.hebrew.download(context) })
+                                            action = { hebrewStore.download(context) })
                                         ModelStore.State.WaitingForWifi -> Entry(stringResource(R.string.fast_english_waiting_wifi, hebrewSize),
-                                            value = stringResource(R.string.model_use_mobile_data), action = { ModelStore.hebrew.useMobileData(context) }, titleLines = 2)
+                                            value = stringResource(R.string.model_use_mobile_data), action = { hebrewStore.useMobileData(context) }, titleLines = 2)
                                         is ModelStore.State.Loading -> Entry(stringResource(R.string.fast_english_loading, hebrewSize, hebrewDownload.percent))
                                         is ModelStore.State.Retry -> Entry(stringResource(fastEnglishProblem(hebrewDownload.problem)),
-                                            value = stringResource(R.string.model_try_again), action = { ModelStore.hebrew.download(context) })
+                                            value = stringResource(R.string.model_try_again), action = { hebrewStore.download(context) })
                                         ModelStore.State.Ready -> Entry(stringResource(R.string.fast_english_ready, hebrewSize),
                                             value = stringResource(R.string.fast_english_delete),
-                                            action = { ModelStore.hebrew.delete(context); speech.hebrewModel = false })
+                                            action = { hebrewStore.delete(context); speech.hebrewModel = false })
                                     }
                                 }
                                 Rule()

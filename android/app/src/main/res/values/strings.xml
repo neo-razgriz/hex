@@ -289,7 +289,9 @@
     <string name="hebrew_layout">Hebrew layout</string>
     <string name="hebrew_layout_detail">Adds עברית to Keyboard › Keyboard layout, with the standard Israeli keys. Letters type as tapped (no typing model yet)</string>
     <string name="hebrew_model">Hebrew dictation (ivrit.ai)</string>
-    <string name="hebrew_model_detail">Dictates Hebrew with ivrit.ai\'s Hebrew model after a one-time %1$d MB download. It needs a lot of memory and is slow on many phones, so Hebrew keeps the standard model when it does not fit. Other languages are unchanged.</string>
+    <string name="hebrew_model_detail">Dictates Hebrew with ivrit.ai\'s Hebrew model after a one-time download (%1$d MB, or %2$d MB at full precision). It needs a lot of memory and is slow on many phones, so Hebrew keeps the standard model when it does not fit. Other languages are unchanged.</string>
+    <string name="hebrew_full">Full precision model</string>
+    <string name="hebrew_full_detail">Uses the unquantized %1$d MB model instead of the smaller quantized one. It needs more memory and storage, and each model is its own download.</string>
     <string name="arabic_layout">Arabic layout</string>
     <string name="arabic_layout_detail">Adds العربية to Keyboard › Keyboard layout, with Apple\'s Arabic keys; letters type as tapped (no typing model yet)</string>
     <string name="learn_words">Learn new words</string>

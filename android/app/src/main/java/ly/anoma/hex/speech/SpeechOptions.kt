@@ -155,7 +155,9 @@ internal data class SpeechOptions(val style: Style, val spoken: DictationLanguag
                                     * Automatic is chosen with the lab on. One candidate decodes as the lab off does. */
                                    val candidates: List<DictationLanguage> = emptyList(),
                                    /** Labs › Hebrew dictation was on when the dictation started. */
-                                   val hebrewModel: Boolean = false) {
+                                   val hebrewModel: Boolean = false,
+                                   /** Labs › Hebrew dictation's choice of the full precision file over the smaller quantized one. */
+                                   val hebrewFullPrecision: Boolean = false) {
     /** Whether this dictation goes to ivrit.ai's Hebrew model: the lab is on and Hebrew is the one language it may be
      * written in. The fine-tune lost Whisper's language detection and translation, so Automatic choosing among several
      * languages (Labs › Automatic listens for the language) and translation keep the standard model. The model must also
@@ -279,6 +281,10 @@ internal class SpeechPreferences(private val context: Context) {
     var hebrewModel: Boolean
         get() = prefs.getBoolean("hebrewModel", false)
         set(value) { prefs.edit().putBoolean("hebrewModel", value).apply() }
+    // Labs › Hebrew dictation › Full precision model: the unquantized file instead of the smaller quantized one (the default).
+    var hebrewFullPrecision: Boolean
+        get() = prefs.getBoolean("hebrewFullPrecision", false)
+        set(value) { prefs.edit().putBoolean("hebrewFullPrecision", value).apply() }
     // Labs › Pick the English model for this phone, off by default (ModelChoice).
     var pickModel: Boolean
         get() = prefs.getBoolean("pickModel", false)
@@ -316,6 +322,6 @@ internal class SpeechPreferences(private val context: Context) {
         val vocabulary = forcedSpellings(terms, learned, learnFixes, translated)
         return SpeechOptions(style, spoken, clean, translated, lowercase, endWithPeriod, formatLists, spokenPunctuation,
             vocabulary, fastEnglish, learned, learnFixes, recognitionHints(terms, learned, learnFixes, translated),
-            if (customVocabulary) wordReplacements else emptyList(), candidates, hebrewModel)
+            if (customVocabulary) wordReplacements else emptyList(), candidates, hebrewModel, hebrewFullPrecision)
     }
 }

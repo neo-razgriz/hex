@@ -53,12 +53,21 @@ internal class ModelStore private constructor(private val name: String, private 
         val english = ModelStore("parakeet-tdt_ctc-110m", 135373280L, "7dd44c74a331d788a4e5f8b16913b3feb29ced22cf5613aad0e0f6cd30516296",
             "https://huggingface.co/handy-computer/parakeet-tdt_ctc-110m-gguf/resolve/1c3f0d5378fdd358905cc410a93ed9e64f52d170/parakeet-tdt_ctc-110m-Q8_0.gguf",
             "gguf", wifiFirst = true)
-        /** Labs › Hebrew dictation: ivrit.ai's Hebrew fine-tune of Whisper large-v3-turbo (Apache-2.0), as ivrit.ai publishes
-         * it for whisper.cpp (`ivrit-ai/whisper-large-v3-turbo-ggml`, fp16). The prototype takes that file as it is, so the
-         * pin is ivrit.ai's own revision; a quantized copy would be far smaller (see the analysis on issue 3036). */
+        /** Labs › Hebrew dictation, full precision: ivrit.ai's Hebrew fine-tune of Whisper large-v3-turbo (Apache-2.0), as
+         * ivrit.ai publishes it for whisper.cpp (`ivrit-ai/whisper-large-v3-turbo-ggml`, fp16), at ivrit.ai's own revision. */
         val hebrew = ModelStore("ivrit-whisper-large-v3-turbo", 1624555275L, "c8090411113357097bfafc2b8e228ec1639fa7f5fe4ecb5d054ac0ccef8641b1",
             "https://huggingface.co/ivrit-ai/whisper-large-v3-turbo-ggml/resolve/2130c78e4a9cb4914cc4df91a1c3031407789705/ggml-model.bin", "bin",
             wifiFirst = true)
+        /** Labs › Hebrew dictation, the smaller choice and the default: the same weights quantized to q5_0 with whisper.cpp's
+         * quantizer. ivrit.ai publishes none, so this is a community upload (`JoaoZaokk/ivrit-whisper-large-v3-turbo-ggml`,
+         * pinned by revision) whose file is byte for byte the one three other uploaders' q5_0 files are (same SHA-256), and
+         * whose f16 is ivrit.ai's own. Hex has not reproduced it from ivrit.ai's file, and its uploader checked it on
+         * Portuguese and English speech, not Hebrew: both are still to be done before this ships. */
+        val hebrewQuantized = ModelStore("ivrit-whisper-large-v3-turbo-q5_0", 574041195L, "6c1da92e8e41dd64b8cc402eee7eb7a433d2152567e1a4d9cf181fefcc67a572",
+            "https://huggingface.co/JoaoZaokk/ivrit-whisper-large-v3-turbo-ggml/resolve/7caf56da903afb6adf616b56ac4bbe59485e15aa/ggml-ivrit-whisper-large-v3-turbo-q5_0.bin", "bin",
+            wifiFirst = true)
+        /** Hebrew's models in the order [fullPrecision] chooses them: the chosen one first, the other as the fallback. */
+        fun hebrewModels(fullPrecision: Boolean) = if (fullPrecision) listOf(hebrew, hebrewQuantized) else listOf(hebrewQuantized, hebrew)
     }
 
     enum class Problem { Connection, Server, Space }
@@ -90,6 +99,8 @@ internal class ModelStore private constructor(private val name: String, private 
     private fun partIn(dir: File) = File(dir, "$name-$hash.part")
     fun installed(context: Context) = installedIn(context.noBackupFilesDir)
     internal fun installedIn(dir: File) = File(dir, fileName).takeIf { it.isFile && it.length() == size }
+    /** The file's exact size in bytes. */
+    val bytes get() = size
     /** The download's size, said before it starts. */
     val megabytes get() = ((size + 500_000) / 1_000_000).toInt()
     /** The file checked against its SHA-256 in this process, so it is hashed once, not at every load. */

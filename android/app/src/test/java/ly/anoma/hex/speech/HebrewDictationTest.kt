@@ -43,10 +43,30 @@ class HebrewDictationTest {
         assertEquals(Engine.Standard, engineFor(options()))
     }
 
-    @Test fun ivritsModelIsPinnedToIvritAisFile() {
+    @Test fun ivritsFullPrecisionModelIsPinnedToIvritAisFile() {
         // 1,624,555,275 bytes, ivrit-ai/whisper-large-v3-turbo-ggml at 2130c78e: about 1.6 GB.
         assertEquals(1625, ModelStore.hebrew.megabytes)
+        assertEquals(1_624_555_275L, ModelStore.hebrew.bytes)
         assertEquals("ivrit-whisper-large-v3-turbo-c8090411113357097bfafc2b8e228ec1639fa7f5fe4ecb5d054ac0ccef8641b1.bin",
             ModelStore.hebrew.fileName)
+    }
+
+    @Test fun theQuantizedModelIsTheSmallerDefaultAndAFileOfItsOwn() {
+        assertEquals(574_041_195L, ModelStore.hebrewQuantized.bytes)
+        assertEquals(574, ModelStore.hebrewQuantized.megabytes)
+        assertEquals("ivrit-whisper-large-v3-turbo-q5_0-6c1da92e8e41dd64b8cc402eee7eb7a433d2152567e1a4d9cf181fefcc67a572.bin",
+            ModelStore.hebrewQuantized.fileName)
+        // Each is its own download, so switching never overwrites the other.
+        assertTrue(ModelStore.hebrewQuantized.fileName != ModelStore.hebrew.fileName)
+        assertTrue(ModelStore.hebrewQuantized.bytes < ModelStore.hebrew.bytes)
+    }
+
+    @Test fun theChosenModelIsTriedFirstAndTheOtherIsTheFallback() {
+        assertEquals(listOf(ModelStore.hebrewQuantized, ModelStore.hebrew), ModelStore.hebrewModels(fullPrecision = false))
+        assertEquals(listOf(ModelStore.hebrew, ModelStore.hebrewQuantized), ModelStore.hebrewModels(fullPrecision = true))
+        // The choice doesn't change when ivrit.ai's model is used, only which file.
+        assertTrue(options().copy(hebrewFullPrecision = true).ivrit)
+        assertFalse(options(hebrewModel = false).copy(hebrewFullPrecision = true).ivrit)
+        assertFalse(SpeechOptions(Style.Polished, DictationLanguage.Hebrew, clean = true, translate = false).hebrewFullPrecision)
     }
 }

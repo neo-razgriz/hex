@@ -35,7 +35,7 @@ internal interface Recognizer {
 internal const val LOW_MEMORY_NOTE = "Low on memory: used standard dictation."
 
 internal class LocalSpeech(private val app: Context) : Recognizer {
-    override fun prepare(options: SpeechOptions) = SpeechModel.prepare(app, engineFor(options), options.ivrit)
+    override fun prepare(options: SpeechOptions) = SpeechModel.prepare(app, engineFor(options), options.ivrit, options.hebrewFullPrecision)
     override fun decode(pcm: ShortArray, count: Int, options: SpeechOptions, job: Long): Heard {
         val decoded = SpeechModel.decode(app, pcm, count, options, job)
         return Heard(decoded.text, if (decoded.lowMemory && lowMemoryNoteDue()) LOW_MEMORY_NOTE else null,
@@ -72,10 +72,10 @@ internal object SpeechModel {
     /** Android's available memory below which an English dictation keeps today's model, when that is the one loaded,
      * rather than load another: loading is what gets the keyboard's process killed. */
     private const val SHORT_OF_MEMORY = 300_000_000L
-    /** The same check for ivrit.ai's Hebrew model: its 1.6 GB of weights are read into memory, and the encoder needs more
-     * on top. Below this much available, Hebrew keeps the standard model rather than risk the keyboard's process. A
-     * first guess for the prototype, to be set from a measurement on real phones. */
-    private const val HEBREW_NEEDS = 2_400_000_000L
+    /** What ivrit.ai's Hebrew model needs on top of its own file, whose weights are read into memory: the encoder's working
+     * memory. Below the file's size plus this much available, Hebrew keeps the standard model rather than risk the
+     * keyboard's process. A first guess for the prototype, to be set from a measurement on real phones. */
+    private const val HEBREW_HEADROOM = 800_000_000L
 
     /** Debug builds only: core ratings that stand in for the kernel's, so an emulator (which rates none) can take the
      * pinned branch once. MainActivity sets it from `--es cpu_capacity 300,300,1024,1024` before anything reads them. */
@@ -115,9 +115,9 @@ internal object SpeechModel {
     /** Models opened since the process started (today's or the faster one), so a caller can tell whether a load read one. */
     private var opened = 0L
 
-    @Synchronized fun prepare(app: Context, engine: Engine, ivrit: Boolean = false): Boolean {
+    @Synchronized fun prepare(app: Context, engine: Engine, ivrit: Boolean = false, full: Boolean = false): Boolean {
         val before = opened
-        if (engine == Engine.Standard || openEnglish(app) != null) { if (!(ivrit && loadHebrew(app))) load(app); ensurePool() }
+        if (engine == Engine.Standard || openEnglish(app) != null) { if (!(ivrit && loadHebrew(app, full))) load(app); ensurePool() }
         keep()
         return opened != before
     }
@@ -147,7 +147,7 @@ internal object SpeechModel {
         val decoded = transcribe(engineFor(options), pcm, count, { abandoned == job },
             english = { audio, n -> openEnglish(app) ?: decodeEnglish(app, audio, n, options.recognitionHints, job) },
             standard = { audio, n -> decodeStandard(app, audio, n, options.languages.joinToString(",") { it.code }, options.translate,
-                whisperPrompt(options.recognitionHints), job, options.ivrit) })
+                whisperPrompt(options.recognitionHints), job, options.ivrit, options.hebrewFullPrecision) })
         val ended = System.nanoTime()
         val started = if (decodeAt != 0L) decodeAt else ended
         val processor = cpuMs().let { if (it < 0 || decodeCpu < 0) -1L else it - decodeCpu }
@@ -197,11 +197,11 @@ internal object SpeechModel {
     }
 
     private fun decodeStandard(app: Context, pcm: ShortArray, count: Int, language: String, translate: Boolean, prompt: String?, job: Long,
-                               ivrit: Boolean = false): String? {
+                               ivrit: Boolean = false, full: Boolean = false): String? {
         // ivrit.ai's model, when asked for, downloaded and it fits. Otherwise today's model writes the Hebrew. Its decode
         // keeps Whisper's full encoder window (small = false, as the bundled tiny model does): the shortened window was only
         // checked with Whisper small, and the fine-tune has to be measured before it is given one.
-        val small = if (ivrit && loadHebrew(app)) false else load(app)
+        val small = if (ivrit && loadHebrew(app, full)) false else load(app)
         ensurePool()
         decodeStarts()
         // whisper.cpp's timings belong to this decode only once one ran; with no model they are an earlier one's.
@@ -285,11 +285,13 @@ internal object SpeechModel {
     /** Opens ivrit.ai's Hebrew model, freeing the loaded one, and returns whether it is the model loaded. False (nothing
      * freed) when it isn't downloaded or fails its SHA-256, when Android is short of memory for it, or when it fails to
      * load: the caller then uses today's model, and a download that merely didn't fit is kept. */
-    private fun loadHebrew(app: Context): Boolean {
-        val installed = ModelStore.hebrew.installed(app)?.absolutePath ?: return false
+    private fun loadHebrew(app: Context, full: Boolean): Boolean {
+        // The chosen file, else the other one if that is what is downloaded.
+        val store = ModelStore.hebrewModels(full).firstOrNull { it.installed(app) != null } ?: return false
+        val installed = store.installed(app)?.absolutePath ?: return false
         if (handle != 0L && loaded == installed) return true
-        if (shortOfMemory(app, HEBREW_NEEDS)) return false
-        val path = ModelStore.hebrew.verified(app)?.absolutePath ?: return false
+        if (shortOfMemory(app, store.bytes + HEBREW_HEADROOM)) return false
+        val path = store.verified(app)?.absolutePath ?: return false
         unload(); freeEnglish()
         return open(app, path)
     }
