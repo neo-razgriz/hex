@@ -35,7 +35,7 @@ A first useful step that needs no model: while there is no model, show completio
 
 ## Other saved work
 
-- **Analysis for issue 3036** (kept out of GitHub for now): the options for Hebrew dictation (Whisper small, ivrit.ai Whisper turbo through whisper.cpp, ivrit.ai zipformer through sherpa-onnx), with sizes, licences and risks, is in the session scratchpad and summarised in the pull request description when one is made. Key facts: the ivrit.ai ggml is 1.6 GB fp16, the zipformer is about 72 MB int8 (CC-BY-4.0, WER close to ivrit.ai Whisper turbo on the authors' tests).
+- **Analysis for issue 3036** (kept out of GitHub for now): the options for Hebrew dictation (Whisper small, ivrit.ai Whisper turbo through whisper.cpp, ivrit.ai zipformer through sherpa-onnx), with sizes, licences and risks, is saved as `android/ISSUE-3036-ANALYSIS.md`. Key facts: the ivrit.ai ggml is 1.6 GB fp16, the zipformer is about 72 MB int8 (CC-BY-4.0, WER close to ivrit.ai Whisper turbo on the authors' tests).
 - **Hebrew dictation speed.** The first measurement on a phone was 28 s and 40 s for one word with the 574 MB model at Whisper's full 30 s window. The window is now sized to the speech. Still unmeasured. Other costs: loading and hashing the model on each process start, and Hex's repeat guard re-decoding.
 - **Quantized model.** `JoaoZaokk/ivrit-whisper-large-v3-turbo-ggml` q5_0, same SHA-256 as three other uploaders. Not reproduced from ivrit.ai's file (needs the `us.aws.cdn.hf.co` host allowed) and not checked on Hebrew speech.
 - **CI.** `.github/workflows/android-debug.yml` builds the debug APK and runs the JVM tests on pushes to `claude/**`.
