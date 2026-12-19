@@ -9,7 +9,7 @@ import ly.anoma.hex.R
  * match. A theme colours the keys only: every keycap, the special keys included, a pressed key, the pop-up and the
  * held key's options, an action field's enter key and the labels. The keyboard's background, the strip, the emoji
  * panel's grid and the Hex menu keep the system's light or dark. Automatic is the keys as they always were. */
-internal enum class KeyColor(val key: String, val label: Int, val keys: KeyColorSet?) {
+internal enum class KeyColor(val key: String, val label: Int, val keys: KeyColorSet?, val nightKeys: KeyColorSet? = null) {
     Automatic("automatic", R.string.settings_automatic, null),
     /** Black keys with white labels, on whichever background the phone shows. */
     Black("black", R.string.key_color_black, KeyColorSet(keyFill = 0x000000, keyPressedFill = 0x2C2C2E,
@@ -19,6 +19,14 @@ internal enum class KeyColor(val key: String, val label: Int, val keys: KeyColor
     White("white", R.string.key_color_white, KeyColorSet(darkLabels = true, keyFill = 0xFFFFFF, keyPressedFill = 0xD8DCE4,
         functionHeldFill = 0xC5C5C9, bubbleFill = 0xFFFFFF, accentSelectFill = 0xE3E3E6, actionFill = 0x007AFF,
         actionPressedFill = 0x0062CC)),
+    /** The most contrast the keys can have against the keyboard's own background, in light and in dark: pure black keys with
+     * white labels on the light keyboard, pure white keys with black labels on the dark one, a yellow pressed key, and a
+     * deep blue action key under a white symbol. Every pair is above 7:1. */
+    HighContrast("contrast", R.string.key_color_contrast,
+        KeyColorSet(keyFill = 0x000000, keyPressedFill = 0x4D4D4D, functionHeldFill = 0x333333, bubbleFill = 0x000000,
+            accentSelectFill = 0x4D4D4D, actionFill = 0x0033CC, actionPressedFill = 0x002299),
+        KeyColorSet(darkLabels = true, keyFill = 0xFFFFFF, keyPressedFill = 0xFFD400, functionHeldFill = 0xBFBFBF,
+            bubbleFill = 0xFFFFFF, accentSelectFill = 0xFFD400, actionFill = 0x0033CC, actionPressedFill = 0x002299)),
     // The tinted themes are OKLCH lightness 0.40 keys, each state a fixed step lighter at the theme's hue
     // (KeyboardTheme.swift has the recipe), and the theme's own action colour.
     Navy("navy", R.string.key_color_navy, KeyColorSet(keyFill = 0x294875, keyPressedFill = 0x416190,
@@ -61,7 +69,10 @@ internal class KeyColorSet(val darkLabels: Boolean = false, keyFill: Int, keyPre
 
 /** What the keys are drawn with: a theme's colours, or Automatic's own (the resources, light or dark with the phone). */
 internal class KeyPaints(context: Context, val color: KeyColor) {
-    private val set = color.keys
+    /** The theme's colours: High contrast has a set for the dark keyboard and one for the light. */
+    private val night = (context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+        android.content.res.Configuration.UI_MODE_NIGHT_YES
+    private val set = if (night && color.nightKeys != null) color.nightKeys else color.keys
     val key = set?.keyFill ?: context.getColor(R.color.key)
     /** Shift, delete, ?123, enter and the other special keys: one colour with the letters under a theme, as on iPhone. */
     val modifier = set?.keyFill ?: context.getColor(R.color.modifier)

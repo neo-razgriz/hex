@@ -48,6 +48,10 @@ internal class KeyPlaneView(context: Context, private val ime: HexKeyboard, priv
         const val SLID_TAP_REACH = 1.6
         /** The most results an emoji search shows, as iPhone Hex's. */
         const val SEARCH_RESULTS = 60
+        /** The option Enter offers when held with Labs › Keyboard › Emoji on Enter: lifting on it opens the emoji panel. */
+        const val EMOJI_HOLD = "😀"
+        /** Labs › Keyboard › Slide space to switch layout: how far (dp) a slide must travel to switch when it lifts. */
+        const val LAYOUT_SLIDE = 56f
         fun Int.isLight() = (Color.red(this) * 299 + Color.green(this) * 587 + Color.blue(this) * 114) / 1000 > 128
     }
     private val density = resources.displayMetrics.density
@@ -55,7 +59,7 @@ internal class KeyPlaneView(context: Context, private val ime: HexKeyboard, priv
     private fun px(value: Float) = (value * density).roundToInt()
     private val caps = KeyCaps(context, host.paints, KeyRows.labelBase(resources),
         haptics = { ime.feedback.haptics }, clickPercent = { ime.feedback.clickPercent },
-        vibrationPercent = { ime.feedback.vibrationPercent })
+        vibrationPercent = { ime.feedback.vibrationPercent }, releaseTicks = { ime.feedback.releaseTicks })
     private val ink = caps.ink
     private val modifier = caps.modifier
     private val quiet = caps.paints.quiet
@@ -147,6 +151,9 @@ internal class KeyPlaneView(context: Context, private val ime: HexKeyboard, priv
     private val slop = ViewConfiguration.get(context).scaledTouchSlop
     private val spaceGesture = SpaceGesture(KeyboardMetrics.CURSOR_START * density, KeyboardMetrics.CURSOR_STEP * density, slop.toFloat())
     private var cursorSlide: CursorSlide? = null
+    /** Labs › Keyboard › Slide space to switch layout: where the slide began and how far it has gone (px, right positive). */
+    private var spaceDownX = 0f
+    private var spaceDx = 0f
     private var spacePoint: KeyPoint? = null
     /** Labs › Keyboard › Hold space to dictate: the space bar's hold started a dictation, which it finishes on lifting. */
     private var talkingSpace = false
@@ -262,6 +269,15 @@ internal class KeyPlaneView(context: Context, private val ime: HexKeyboard, priv
         fun finishSpace(v: View) {
             removeCallbacks(holdSpace)
             val pressed = v.isPressed
+            // Labs › Keyboard › Slide space to switch layout: a long enough slide switches as it lifts and types no space.
+            if (pressed && !searching && !talkingSpace && ime.feedback.slideLayout && spaceGesture.sliding &&
+                kotlin.math.abs(spaceDx) >= LAYOUT_SLIDE * density) {
+                v.isPressed = false
+                ime.switchLayout(if (spaceDx > 0) 1 else -1)
+                refreshSpace()
+                tap(context, ime.feedback.haptics, Tap.Press, ime.feedback.vibrationPercent)
+                return
+            }
             val slid = cursorSlide != null || spaceGesture.held
             v.isPressed = false
             cursorSlide = null
@@ -285,6 +301,7 @@ internal class KeyPlaneView(context: Context, private val ime: HexKeyboard, priv
                         if (typing) v.performClick()
                     }
                     v.isPressed = true; cursorSlide = null; spaceGesture.down(x, y, e.eventTime)
+                    spaceDownX = x; spaceDx = 0f
                     spacePoint = KeyPoint((v.left + x).toDouble(), (bottom.top - rows.top + y).toDouble())
                     if (!searching) postDelayed(holdSpace, ime.feedback.holdSpaceMillis(ViewConfiguration.getLongPressTimeout().toLong()))
                 }
@@ -293,6 +310,9 @@ internal class KeyPlaneView(context: Context, private val ime: HexKeyboard, priv
                     if (v.isPressed && idx >= 0 && !talkingSpace) {
                         val characters = spaceGesture.move(e.getX(idx), e.getY(idx), e.eventTime)
                         if (!spaceGesture.still) removeCallbacks(holdSpace)
+                        spaceDx = e.getX(idx) - spaceDownX
+                        // Labs › Keyboard › Slide space to switch layout: the slide is for the layout, not the cursor.
+                        if (ime.feedback.slideLayout && !searching && !spaceGesture.held) return@setOnTouchListener true
                         // After a hold the trackpad starts at the first whole character, not on a drift under one.
                         if (characters != null && !searching && (characters != 0 || cursorSlide != null)) {
                             val moved = (cursorSlide ?: ime.engine.cursorSlide().also { cursorSlide = it }).moveTo(characters)
@@ -341,7 +361,10 @@ internal class KeyPlaneView(context: Context, private val ime: HexKeyboard, priv
         enterKey = caps.cap("", context.getString(R.string.keyboard_return), modifier, 17f, ime.engine::enter)
         enterKey.sound = AudioManager.FX_KEYPRESS_RETURN
         enterKey.textEntry = false
-        typesOnLift(enterKey, preview = { null }, holds = { emptyList() }, type = { enterKey.performClick() })
+        // Labs › Keyboard › Emoji on Enter: held on the letters, Enter offers an emoji, and lifting on it opens the panel.
+        typesOnLift(enterKey, preview = { null },
+            holds = { if (current?.emojiOnEnter == true && current?.symbols == false) listOf(listOf(EMOJI_HOLD)) else emptyList() },
+            type = { option -> if (option != null) host.openEmoji() else enterKey.performClick() })
         enterIcon.setImageResource(R.drawable.ic_enter)
         enterIcon.imageTintList = ColorStateList.valueOf(ink)
         enterKey.face.addView(enterIcon, FrameLayout.LayoutParams(dp(24), dp(24), Gravity.CENTER))
@@ -382,7 +405,7 @@ internal class KeyPlaneView(context: Context, private val ime: HexKeyboard, priv
     private fun layBottom(page: KeyboardPage) {
         val marks = page.bottomMarks
         val mode = KeyboardMetrics.MODE; val enter = KeyboardMetrics.ENTER
-        val keys: List<Pair<KeyCap, Float>> = when {
+        val base: List<Pair<KeyCap, Float>> = when {
             !page.swiftKey -> gboardBottom()
             marks.isNotEmpty() -> listOf(modeKey to mode, spaceKey to 10f - mode - enter - marks.length) +
                 markKeys.take(marks.length).map { it to 1f } + (enterKey to enter)
@@ -391,6 +414,9 @@ internal class KeyPlaneView(context: Context, private val ime: HexKeyboard, priv
             else -> listOf(modeKey to mode, emojiKey to KeyboardMetrics.EMOJI, comma to KeyboardMetrics.COMMA,
                 spaceKey to KeyboardMetrics.SPACE, period to KeyboardMetrics.PERIOD, enterKey to enter)
         }
+        // Labs › Keyboard › Emoji on Enter: on the letters the emoji key goes and space takes its room.
+        val keys = if (page.emojiOnEnter && !page.symbols) base.filter { it.first !== emojiKey }
+            .map { (k, w) -> if (k === spaceKey) k to w + KeyboardMetrics.EMOJI else k to w } else base
         val shown = keys.mapTo(HashSet()) { it.first }
         for (k in listOf(modeKey, comma, emojiKey, spaceKey, period, enterKey) + markKeys) {
             val visibility = if (k in shown) VISIBLE else GONE
@@ -592,6 +618,7 @@ internal class KeyPlaneView(context: Context, private val ime: HexKeyboard, priv
         enterIcon.setImageResource(actionIcon(page.enter.action))
         enterIcon.visibility = if (label == null) View.VISIBLE else View.GONE
         actionColors(enterKey, page)
+        enterKey.hintIcon(if (page.emojiOnEnter && !page.symbols) R.drawable.ic_emoji else null)
         enterKey.contentDescription = label ?: actionLabel(page.enter.action) ?: context.getString(R.string.keyboard_return)
     }
 

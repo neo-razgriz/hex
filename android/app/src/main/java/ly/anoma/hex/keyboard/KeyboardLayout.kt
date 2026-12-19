@@ -55,6 +55,8 @@ internal data class KeyboardPage(
     val compactGerman: Boolean = false,
     /** Labs › Keyboard › Hungarian QWERTY layout: Hungarian's letters on QWERTY instead of QWERTZ, the same holds. */
     val hungarianQwerty: Boolean = false,
+    /** Labs › Keyboard › Emoji on Enter: no emoji key on the letters, and Enter holds the emoji panel. */
+    val emojiOnEnter: Boolean = false,
 ) {
     /** Which letters the keys draw and hold: [KeyboardLetters.COMPACT_GERMAN] for German with Compact German layout
      * on, [KeyboardLetters.HUNGARIAN_QWERTY] for Hungarian with Hungarian QWERTY layout on, else the layout's own code. */

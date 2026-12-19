@@ -123,6 +123,21 @@ internal class TypingPreferences(private val prefs: SharedPreferences) {
     var hebrewLayout: Boolean
         get() = prefs.getBoolean(HEBREW_LAYOUT, false)
         set(value) { prefs.edit().putBoolean(HEBREW_LAYOUT, value).apply() }
+    /** Labs › Keyboard › Emoji on Enter: no emoji key beside the space bar on the letters, its room goes to space, and a small
+     * emoji in Enter's corner says holding Enter opens the emoji panel, as SwiftKey's does. Off by default. */
+    var emojiOnEnter: Boolean
+        get() = prefs.getBoolean(EMOJI_ON_ENTER, false)
+        set(value) { prefs.edit().putBoolean(EMOJI_ON_ENTER, value).apply() }
+    /** Labs › Keyboard › Slide space to switch layout: a slide across the space bar switches the keyboard layout (right for the
+     * next, left for the previous) among the layouts of the phone's languages, instead of moving the cursor. Off by default. */
+    var slideLayout: Boolean
+        get() = prefs.getBoolean(SLIDE_LAYOUT, false)
+        set(value) { prefs.edit().putBoolean(SLIDE_LAYOUT, value).apply() }
+    /** Labs › Keyboard › Tick on every release: with Haptics on, every key that types as it lifts ticks, not only one held for
+     * [KeyboardMetrics.RELEASE_TICK_MS] or more. Off by default. */
+    var releaseTicks: Boolean
+        get() = prefs.getBoolean(RELEASE_TICKS, false)
+        set(value) { prefs.edit().putBoolean(RELEASE_TICKS, value).apply() }
     /** Labs › Keyboard › SwiftKey words: the words imported from another keyboard's export ([ImportedWords])
      * join your own words in suggestions. Off by default; the imported list stays on the phone while off. */
     var importedWords: Boolean
@@ -367,6 +382,9 @@ internal class TypingPreferences(private val prefs: SharedPreferences) {
         const val HUNGARIAN_QWERTY = "hungarianQwerty"
         const val ARABIC_LAYOUT = "arabicLayout"
         const val HEBREW_LAYOUT = "hebrewLayout"
+        const val EMOJI_ON_ENTER = "emojiOnEnter"
+        const val SLIDE_LAYOUT = "slideLayout"
+        const val RELEASE_TICKS = "releaseTicks"
         const val LEARN_WORDS = "learnWords"
         const val ADAPTIVE_TOUCH = "adaptiveTouch"
         const val FAST_TAPS = "fastTaps"

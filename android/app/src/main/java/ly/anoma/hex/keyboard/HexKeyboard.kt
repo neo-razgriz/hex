@@ -131,6 +131,22 @@ class HexKeyboard : InputMethodService() {
      * العربية reads like Русский: no model of its own, and nothing English in its place. */
     internal val typingLanguage get() = typingLayout(feedback.layout?.takeIf { Spoken.enabled(it, feedback.arabicLayout, feedback.hebrewLayout) },
         preferences.spoken)?.layoutCode
+    /** Labs › Keyboard › Slide space to switch layout: the layouts a slide cycles through, the pinned or dictation layout first:
+     * those of the phone's languages (Hex's Labs layouts only while their switches are on), or every layout when the phone
+     * has fewer than two. */
+    internal fun switchableLayouts(): List<Spoken> {
+        val enabled = Spoken.available(feedback.arabicLayout, feedback.hebrewLayout)
+        val phone = ly.anoma.hex.speech.systemLocales(this).mapNotNull { Spoken.matching(it.language) }.filter { it in enabled }
+        val mine = (listOf(layoutLanguage) + phone).distinct()
+        return if (mine.size >= 2) mine else enabled
+    }
+    /** Switches the layout one step along [switchableLayouts] (1 next, -1 previous), pinning it as Keyboard › Keyboard layout does. */
+    internal fun switchLayout(step: Int) {
+        val all = switchableLayouts()
+        if (all.size < 2) return
+        feedback.layout = all[(all.indexOf(layoutLanguage).coerceAtLeast(0) + step).mod(all.size)]
+        engine.configureTyping()
+    }
     // Android's personal dictionary is read off the main thread, and again whenever it changes.
     private val words = ThreadPoolExecutor(1, 1, 0L, TimeUnit.MILLISECONDS, LinkedBlockingQueue(),
         { Thread(it, "Hex personal words") }, ThreadPoolExecutor.DiscardPolicy())
@@ -161,6 +177,7 @@ class HexKeyboard : InputMethodService() {
         if (key == TypingPreferences.KEY_COLORS || key == TypingPreferences.KEY_COLOR) recolor()
         if (key == TypingPreferences.NUMBER_ROW) engine.numberRowChanged()
         if (key == TypingPreferences.SWIFTKEY_LAYOUT) engine.swiftKeyLayoutChanged()
+        if (key == TypingPreferences.EMOJI_ON_ENTER) engine.emojiOnEnterChanged()
         if (key == TypingPreferences.COMPACT_GERMAN) engine.compactGermanChanged()
         if (key == TypingPreferences.HUNGARIAN_QWERTY) engine.hungarianQwertyChanged()
         // Labs › Keyboard › Arabic layout: turning it on or off draws العربية's keys, or the layout it falls back to.

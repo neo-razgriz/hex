@@ -286,6 +286,12 @@
     <string name="compact_german_detail">German QWERTZ without the ü, ö and ä keys; hold a, o or u for them</string>
     <string name="hungarian_qwerty">Hungarian QWERTY layout</string>
     <string name="hungarian_qwerty_detail">Hungarian on QWERTY instead of QWERTZ, the same held accents</string>
+    <string name="emoji_on_enter">Emoji on Enter</string>
+    <string name="emoji_on_enter_detail">Removes the emoji key on the letters and gives space its room. Hold Enter for emoji, as SwiftKey does</string>
+    <string name="slide_layout">Slide space to switch layout</string>
+    <string name="slide_layout_detail">Slide across the space bar to switch between your phone\'s languages\' layouts, as SwiftKey does. Moves the cursor no more</string>
+    <string name="release_ticks">Tick on every release</string>
+    <string name="release_ticks_detail">With Haptics on, a key ticks as it lifts, not only after a long press</string>
     <string name="hebrew_layout">Hebrew layout</string>
     <string name="hebrew_layout_detail">Adds עברית to Keyboard › Keyboard layout, with the standard Israeli keys. Letters type as tapped (no typing model yet)</string>
     <string name="hebrew_model">Hebrew dictation (ivrit.ai)</string>
@@ -345,6 +351,7 @@
     <string name="key_colors">Key colors</string>
     <string name="key_color">Color</string>
     <string name="key_color_black">Black</string>
+    <string name="key_color_contrast">High contrast</string>
     <string name="key_color_white">White</string>
     <string name="key_color_navy">Navy</string>
     <string name="key_color_forest">Forest</string>

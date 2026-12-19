@@ -220,6 +220,9 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
     val hungarianQwerty = remember(revision) { typing.hungarianQwerty }
     val arabicLayout = remember(revision) { typing.arabicLayout }
     val hebrewLayout = remember(revision) { typing.hebrewLayout }
+    val emojiOnEnter = remember(revision) { typing.emojiOnEnter }
+    val slideLayout = remember(revision) { typing.slideLayout }
+    val releaseTicks = remember(revision) { typing.releaseTicks }
     val hebrewModel = remember(revision) { speech.hebrewModel }
     val hebrewFull = remember(revision) { speech.hebrewFullPrecision }
     val hebrewStore = if (hebrewFull) ModelStore.hebrew else ModelStore.hebrewQuantized
@@ -770,6 +773,15 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                                 // Labs › Keyboard › Hebrew layout: the same, for עברית.
                                 Toggle(stringResource(R.string.hebrew_layout), stringResource(R.string.hebrew_layout_detail),
                                     hebrewLayout, noteLines = Int.MAX_VALUE) { typing.hebrewLayout = it }
+                                Rule()
+                                Toggle(stringResource(R.string.emoji_on_enter), stringResource(R.string.emoji_on_enter_detail),
+                                    emojiOnEnter, noteLines = Int.MAX_VALUE) { typing.emojiOnEnter = it }
+                                Rule()
+                                Toggle(stringResource(R.string.slide_layout), stringResource(R.string.slide_layout_detail),
+                                    slideLayout, noteLines = Int.MAX_VALUE) { typing.slideLayout = it }
+                                Rule()
+                                Toggle(stringResource(R.string.release_ticks), stringResource(R.string.release_ticks_detail),
+                                    releaseTicks, noteLines = Int.MAX_VALUE) { typing.releaseTicks = it }
                                 Rule()
                                 Toggle(stringResource(R.string.learn_words), stringResource(R.string.learn_words_detail),
                                     learnWords) { typing.learnWords = it }
