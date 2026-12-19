@@ -54,6 +54,15 @@ internal object KeyboardLetters {
     /** The letters' key for Labs › Keyboard › Hungarian QWERTY layout. Only the keys and their holds use it. */
     const val HUNGARIAN_QWERTY = "hu-qwerty"
 
+    /** Hebrew's corner hints, as SwiftKey draws them (a space for none): 1 to 9 on row 1, then on rows 2 and 3 its @ # & *,
+     * ( ), 0, _ ₪ " : ; + - = /. The three keys SwiftKey draws a double letter on are left without one. A hint is held
+     * to type it. */
+    private val HEBREW_HINTS = listOf("123456789", "@#&*   ()0", "_₪\":;+-=/")
+
+    /** The hint on Hebrew's key at [row] and [index], or null. With the number row showing, its digits are not repeated. */
+    fun hebrewHint(row: Int, index: Int, numberRow: Boolean): Char? =
+        HEBREW_HINTS.getOrNull(row)?.getOrNull(index)?.takeIf { it != ' ' && !(numberRow && it.isDigit()) }
+
     /** The number row's digits, in the order Gboard's row 1 holds them. */
     const val DIGITS = "1234567890"
 

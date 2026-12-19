@@ -76,8 +76,12 @@ internal data class KeyboardPage(
      * its comma key's own mark. */
     val arabic: Boolean get() = letterLayout == "ar"
 
-    /** Whether the layout is Hebrew's (Labs › Keyboard › Hebrew layout): no digit hints: its row 1 has nine keys, so 0 would have none. */
+    /** Whether the layout is Hebrew's (Labs › Keyboard › Hebrew layout): SwiftKey's digits and symbols above its letters,
+     * and no shift key, as Hebrew has no capitals. */
     val hebrew: Boolean get() = letterLayout == "he"
+
+    /** Whether row 3 has a shift key on the letters page (the symbol pages always have their page switch there). */
+    val hasShift: Boolean get() = symbols || !hebrew
 
     /** The digits the keys type: the layout's own set, Arabic's ١ to ٠ for العربية. */
     val digitSet: String get() = KeyboardLetters.digits(letterLayout)
@@ -105,8 +109,11 @@ internal data class KeyboardPage(
 
     /** Row 1's digit corner hint, or none while the number row already shows the digit, and none on Arabic's
      * letters: Arabic's row-1 keys hold their hamza seats and forms first, as Apple's Arabic keyboard's do. */
-    fun hint(row: Int, index: Int): Char? =
-        if (digits != null || arabic || hebrew) null else KeyboardLetters.digit(row, index, digitSet)
+    fun hint(row: Int, index: Int): Char? = when {
+        hebrew -> KeyboardLetters.hebrewHint(row, index, numberRow = digits != null)
+        digits != null || arabic -> null
+        else -> KeyboardLetters.digit(row, index, digitSet)
+    }
 }
 
 /** Sizes in dp, measured from Gboard on a Pixel 8 emulator (API 36, 411 dp wide, default
@@ -182,4 +189,9 @@ internal object KeyboardMetrics {
     /** Shift and delete (or the symbol pages' switch) beside row 3's keys, in that row's cells. */
     fun sideWidth(page: KeyboardPage, lines: List<String>): Float =
         if (page.symbols) 1.5f else (columns(lines) - lines[2].length) / 2f
+    /** Row 3's left key: shift, or none on Hebrew's letters. */
+    fun leftWidth(page: KeyboardPage, lines: List<String>): Float = if (page.hasShift) sideWidth(page, lines) else 0f
+    /** Row 3's right key, delete. Without a shift key beside it, it takes the room shift would have had. */
+    fun rightWidth(page: KeyboardPage, lines: List<String>): Float =
+        if (page.hasShift) sideWidth(page, lines) else columns(lines) - lines[2].length.toFloat()
 }

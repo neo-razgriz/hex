@@ -458,7 +458,8 @@ internal class KeyPlaneView(context: Context, private val ime: HexKeyboard, priv
         val swift = !symbols && page.swiftKey
         val lines = page.lines
         val columns = KeyboardMetrics.columns(lines).toFloat()
-        val side = KeyboardMetrics.sideWidth(page, lines)
+        val left = KeyboardMetrics.leftWidth(page, lines)
+        val right = KeyboardMetrics.rightWidth(page, lines)
         // Labs › Keyboard › Number row: the digits above the letters, in a row of their own.
         page.digits?.let { addDigitRow(it, columns) }
         val bands = bands(page)
@@ -469,8 +470,8 @@ internal class KeyPlaneView(context: Context, private val ime: HexKeyboard, priv
             rows.addView(row, LayoutParams(LayoutParams.MATCH_PARENT, band.pitch + top))
             // Rows 1 and 2 centre their letters; row 3's share what shift and delete leave.
             var at = if (index < 2) (columns - line.length) / 2f else 0f
-            val width = if (index < 2) 1f else (columns - 2 * side) / line.length
-            if (index == 2) {
+            val width = if (index < 2) 1f else (columns - left - right) / line.length
+            if (index == 2 && page.hasShift) {
                 // Gboard labels the page switch =< going out and ?123 coming back.
                 // SwiftKey layout's are {&= and 123.
                 val switch = if (symbols) caps.cap(context.getString(when {
@@ -501,7 +502,7 @@ internal class KeyPlaneView(context: Context, private val ime: HexKeyboard, priv
                         true
                     }
                 }
-                row.add(switch, 0f, side); at = side
+                row.add(switch, 0f, left); at = left
             }
             for ((position, c) in line.withIndex()) {
                 var touch: KeyPoint? = null
@@ -557,7 +558,7 @@ internal class KeyPlaneView(context: Context, private val ime: HexKeyboard, priv
                     },
                     done = { touch = null; downText = null })
             }
-            if (index == 2) deleteKey = newDeleteKey().also { row.add(it, columns - side, side) }
+            if (index == 2) deleteKey = newDeleteKey().also { row.add(it, columns - right, right) }
         }
         (emojiKey.face.getChildAt(0)).visibility = if (symbols) GONE else VISIBLE
         (emojiKey.face.getChildAt(1)).visibility = if (symbols) VISIBLE else GONE
