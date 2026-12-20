@@ -123,6 +123,8 @@ internal class TypingPreferences(private val prefs: SharedPreferences) {
     var hebrewLayout: Boolean
         get() = prefs.getBoolean(HEBREW_LAYOUT, true)
         set(value) { prefs.edit().putBoolean(HEBREW_LAYOUT, value).apply() }
+    /** Whether [layout] may be drawn: every shipped layout, and a Labs one only while its own switch is on. */
+    fun layoutEnabled(layout: ly.anoma.hex.speech.Spoken) = ly.anoma.hex.speech.Spoken.enabled(layout, arabicLayout, hebrewLayout)
     /** Labs › Keyboard › Emoji on Enter: no emoji key beside the space bar on the letters, its room goes to space, and a small
      * emoji in Enter's corner says holding Enter opens the emoji panel, as SwiftKey's does. On by default in this fork. */
     var emojiOnEnter: Boolean

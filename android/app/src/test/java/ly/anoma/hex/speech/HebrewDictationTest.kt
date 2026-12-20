@@ -32,13 +32,15 @@ class HebrewDictationTest {
         assertEquals(listOf(DictationLanguage.English), phone.others)
     }
 
-    @Test fun ivritIsForHebrewOnlyAndOnlyWithTheLab() {
+    @Test fun ivritIsForDictationsThatStartInHebrewAndOnlyWithTheLab() {
         assertTrue(options().ivrit)
         assertFalse(options(hebrewModel = false).ivrit)
         // The fine-tune can't translate or tell languages apart, so those keep the standard model.
         assertFalse(options(translate = true).ivrit)
         assertFalse(options(spoken = DictationLanguage.English).ivrit)
-        assertFalse(options(candidates = listOf(DictationLanguage.Hebrew, DictationLanguage.English)).ivrit)
+        // Automatic listening for Hebrew and English still starts in Hebrew, so a Hebrew phone or layout reaches ivrit.ai.
+        assertTrue(options(candidates = listOf(DictationLanguage.Hebrew, DictationLanguage.English)).ivrit)
+        assertFalse(options(spoken = DictationLanguage.English, candidates = listOf(DictationLanguage.English, DictationLanguage.Hebrew)).ivrit)
         assertTrue(options(candidates = listOf(DictationLanguage.Hebrew)).ivrit)
         // It never changes which engine runs: Faster English dictation still takes only English.
         assertEquals(Engine.Standard, engineFor(options()))

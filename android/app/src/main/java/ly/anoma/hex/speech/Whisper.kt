@@ -76,6 +76,8 @@ internal object SpeechModel {
      * memory. Below the file's size plus this much available, Hebrew keeps the standard model rather than risk the
      * keyboard's process. A first guess for the prototype, to be set from a measurement on real phones. */
     private const val HEBREW_HEADROOM = 800_000_000L
+    /** A dictation of at least this many samples (1 s at 16 kHz) that the Zipformer reads as nothing is a failure, not silence. */
+    private const val ZIPFORMER_SPEECH = 16_000
 
     /** Debug builds only: core ratings that stand in for the kernel's, so an emulator (which rates none) can take the
      * pinned branch once. MainActivity sets it from `--es cpu_capacity 300,300,1024,1024` before anything reads them. */
@@ -115,10 +117,14 @@ internal object SpeechModel {
     /** Models opened since the process started (today's or the faster one), so a caller can tell whether a load read one. */
     private var opened = 0L
 
-    @Synchronized fun prepare(app: Context, engine: Engine, ivrit: Boolean = false, full: Boolean = false, fast: Boolean = false): Boolean {
+    @Synchronized fun prepare(app: Context, engine: Engine, ivrit: Boolean, full: Boolean, fast: Boolean): Boolean {
         val before = opened
         if (engine == Engine.Standard || openEnglish(app) != null) {
-            if (!(ivrit && fast && Zipformer.load(app, threads)) && !(ivrit && loadHebrew(app, full))) load(app)
+            if (!(ivrit && fast && Zipformer.load(app, threads))) {
+                // Only a dictation that uses the Zipformer keeps it in memory.
+                Zipformer.free()
+                if (!(ivrit && loadHebrew(app, full))) load(app)
+            }
             ensurePool()
         }
         keep()
@@ -200,14 +206,22 @@ internal object SpeechModel {
     }
 
     private fun decodeStandard(app: Context, pcm: ShortArray, count: Int, language: String, translate: Boolean, prompt: String?, job: Long,
-                               ivrit: Boolean = false, full: Boolean = false, fast: Boolean = false): String? {
+                               ivrit: Boolean, full: Boolean, fast: Boolean): String? {
         // ivrit.ai's model, when asked for, downloaded and it fits. Otherwise today's model writes the Hebrew. Both take
         // the encoder window sized to the speech (small = true): at Whisper's full 30 s window a one word dictation cost the
         // 32 layer encoder 30 s of audio, and took half a minute on a phone. That window was only checked on Whisper small,
         // so the fine-tune's accuracy with it still has to be compared against the full window.
         // Labs › Hebrew dictation › Fast model: ivrit.ai's Zipformer first. When it is missing or fails, the Whisper path below runs.
-        if (ivrit && fast && Zipformer.load(app, threads)) Zipformer.decode(pcm, count)?.let { return it }
-        val usingIvrit = ivrit && loadHebrew(app, full)
+        var zipformerFailed = false
+        if (ivrit && fast && Zipformer.load(app, threads)) {
+            val text = Zipformer.decode(pcm, count)
+            // Silence is empty. Speech it could not read is a failure: Whisper gets it instead.
+            if (text != null && (text.isNotEmpty() || count < ZIPFORMER_SPEECH)) return text
+            zipformerFailed = true
+        } else Zipformer.free()
+        // After a Zipformer failure, a Whisper model that is already loaded writes the text: loading and hashing a 574 MB
+        // file in the middle of a dictation would take far longer than the dictation.
+        val usingIvrit = ivrit && !(zipformerFailed && handle != 0L) && loadHebrew(app, full)
         val small = if (usingIvrit) true else load(app)
         ensurePool()
         decodeStarts()

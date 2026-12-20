@@ -295,7 +295,7 @@
     <string name="release_ticks">Tick on every release</string>
     <string name="release_ticks_detail">With Haptics on, a key ticks as it lifts, not only after a long press</string>
     <string name="hebrew_layout">Hebrew layout</string>
-    <string name="hebrew_layout_detail">Adds עברית to Keyboard › Keyboard layout, with the standard Israeli keys. Letters type as tapped (no typing model yet)</string>
+    <string name="hebrew_layout_detail">Adds עברית to Keyboard › Keyboard layout, with the standard Israeli keys, word suggestions and autocorrect</string>
     <string name="hebrew_model">Hebrew dictation (ivrit.ai)</string>
     <string name="hebrew_model_detail">Dictates Hebrew with ivrit.ai\'s Hebrew model after a one-time download (%1$d MB, or %2$d MB at full precision). It needs a lot of memory and is slow on many phones, so Hebrew keeps the standard model when it does not fit. Other languages are unchanged.</string>
     <string name="hebrew_fast">Fast model</string>

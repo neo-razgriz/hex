@@ -1,5 +1,6 @@
 package ly.anoma.hex.speech
 
+import ly.anoma.hex.typing.TypingPreferences
 import android.app.LocaleManager
 import android.content.Context
 import android.content.res.Resources
@@ -159,11 +160,12 @@ internal data class SpeechOptions(val style: Style, val spoken: DictationLanguag
                                    /** Labs › Hebrew dictation's choice of the full precision file over the smaller quantized one. */
                                    val hebrewFullPrecision: Boolean = false,
                                    val hebrewFast: Boolean = false) {
-    /** Whether this dictation goes to ivrit.ai's Hebrew model: the lab is on and Hebrew is the one language it may be
-     * written in. The fine-tune lost Whisper's language detection and translation, so Automatic choosing among several
-     * languages (Labs › Automatic listens for the language) and translation keep the standard model. The model must also
-     * be downloaded and fit in memory ([SpeechModel]); otherwise the standard model writes the Hebrew. */
-    val ivrit get() = hebrewModel && !translate && languages == listOf(DictationLanguage.Hebrew)
+    /** Whether this dictation goes to ivrit.ai's Hebrew model: the lab is on and Hebrew is the language it starts in (picked
+     * by hand, the pinned layout's, or the phone's first), even when Automatic would also listen for others. The fine-tune
+     * lost Whisper's language detection and translation, so it always writes Hebrew: to dictate another language, pick it
+     * or switch the layout. Translation keeps the standard model. The model must also be downloaded and fit in memory
+     * ([SpeechModel]); otherwise the standard model writes the Hebrew. */
+    val ivrit get() = hebrewModel && !translate && spoken == DictationLanguage.Hebrew
     /** The languages the standard model may write in, [spoken] first. */
     val languages get() = candidates.ifEmpty { listOf(spoken) }
     /** These options once the decode chose [heard] among [candidates]: the text is formatted and inserted in it, and it
@@ -210,7 +212,7 @@ internal class SpeechPreferences(private val context: Context) {
     /** The layout pinned in Keyboard › Keyboard layout, unless it is a Labs one whose switch is off: it stays pinned, but
      * does not steer dictation, so it can't make Automatic dictate Hebrew while Labs › Keyboard › Hebrew layout is off. */
     private val pinnedLayout get() = Spoken.matching(typing.getString("layout", null))
-        ?.takeIf { Spoken.enabled(it, typing.getBoolean("arabicLayout", false), typing.getBoolean("hebrewLayout", false)) }
+        ?.takeIf { Spoken.enabled(it, typing.getBoolean(TypingPreferences.ARABIC_LAYOUT, false), typing.getBoolean(TypingPreferences.HEBREW_LAYOUT, true)) }
     /** The language Automatic dictates in without listening: the keyboard's layout's, else the phone's. */
     val automaticLanguage: DictationLanguage
         get() = DictationLanguage.automatic(pinnedLayout, phoneLanguages())
@@ -282,11 +284,11 @@ internal class SpeechPreferences(private val context: Context) {
     var hebrewModel: Boolean
         get() = prefs.getBoolean("hebrewModel", true)
         set(value) { prefs.edit().putBoolean("hebrewModel", value).apply() }
-    // Labs › Hebrew dictation › Full precision model: the unquantized file instead of the smaller quantized one (the default).
     /** Labs › Hebrew dictation › Fast model: ivrit.ai's small Zipformer first, the Whisper model when it isn't there. */
     var hebrewFast: Boolean
         get() = prefs.getBoolean("hebrewFast", true)
         set(value) { prefs.edit().putBoolean("hebrewFast", value).apply() }
+    // Labs › Hebrew dictation › Full precision model: the unquantized file instead of the smaller quantized one (the default).
     var hebrewFullPrecision: Boolean
         get() = prefs.getBoolean("hebrewFullPrecision", false)
         set(value) { prefs.edit().putBoolean("hebrewFullPrecision", value).apply() }

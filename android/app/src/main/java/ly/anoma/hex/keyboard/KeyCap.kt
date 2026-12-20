@@ -23,7 +23,7 @@ import kotlin.math.roundToInt
 internal class KeyCap(context: Context, fill: Int, private val paints: KeyPaints, description: String,
                       private val haptics: () -> Boolean, private val clickPercent: () -> Int?,
                       private val vibrationPercent: () -> Int?, click: () -> Unit,
-                      private val releaseTicks: () -> Boolean = { false }) : FrameLayout(context) {
+                      private val releaseTicks: () -> Boolean) : FrameLayout(context) {
     private val slop = ViewConfiguration.get(context).scaledTouchSlop
     var label: TextView? = null
     /** The label's size in dp at Gboard's letter keycap; the drawn size follows this key's keycap ([KeyLabels]). */
@@ -163,7 +163,7 @@ internal class KeyCap(context: Context, fill: Int, private val paints: KeyPaints
 /** Builds keys with the keyboard's colours and haptics setting. */
 internal class KeyCaps(private val context: Context, val paints: KeyPaints, private val labelBase: Float,
                        private val haptics: () -> Boolean, private val clickPercent: () -> Int? = { null },
-                       private val vibrationPercent: () -> Int? = { null }, private val releaseTicks: () -> Boolean = { false }) {
+                       private val vibrationPercent: () -> Int? = { null }, private val releaseTicks: () -> Boolean) {
     private fun dp(value: Int) = (value * context.resources.displayMetrics.density).roundToInt()
     val ink = paints.ink
     val key = paints.key

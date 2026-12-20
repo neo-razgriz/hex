@@ -18,13 +18,12 @@ internal object Zipformer {
 
     /** The set's state as one: Ready once every file is, Loading with the share of bytes in, a retry or a wait for Wi-Fi
      * if any file has one. */
-    val state: Flow<ModelStore.State> get() = combine(stores.map { it.state }) { all -> combined(all.toList(), stores.map { it.bytes }) }
+    val state: Flow<ModelStore.State> by lazy { combine(stores.map { it.state }) { all -> combined(all.toList(), stores.map { it.bytes }) } }
 
     fun download(context: Context) = stores.forEach { it.download(context) }
     fun useMobileData(context: Context) = stores.forEach { it.useMobileData(context) }
     fun delete(context: Context) = stores.forEach { it.delete(context) }
     fun refresh(context: Context) = stores.forEach { it.refresh(context) }
-    fun installed(context: Context) = stores.all { it.installed(context) != null }
 
     internal fun combined(states: List<ModelStore.State>, sizes: List<Long>): ModelStore.State {
         states.filterIsInstance<ModelStore.State.Retry>().firstOrNull()?.let { return it }

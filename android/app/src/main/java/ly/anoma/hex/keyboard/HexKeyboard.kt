@@ -124,12 +124,12 @@ class HexKeyboard : InputMethodService() {
     internal val feedback by lazy { TypingPreferences(this) }
     /** The layout the keys draw: the pinned one, unless it is a Labs layout (العربية or עברית) whose switch is off
      * (it stays pinned, so turning the lab back on restores it), else the dictation language's own, else English's. */
-    internal val layoutLanguage get() = feedback.layout?.takeIf { Spoken.enabled(it, feedback.arabicLayout, feedback.hebrewLayout) }
-        ?: preferences.spoken.layout?.takeIf { Spoken.enabled(it, feedback.arabicLayout, feedback.hebrewLayout) } ?: Spoken.English
+    internal val layoutLanguage get() = feedback.layout?.takeIf { feedback.layoutEnabled(it) }
+        ?: preferences.spoken.layout?.takeIf { feedback.layoutEnabled(it) } ?: Spoken.English
     /** The keys' typing model, or none when the layout is only English's stand-in for a dictation language
      * without one: English keys and accents, but no English next words or autocorrections for its text. A pinned
      * العربية reads like Русский: no model of its own, and nothing English in its place. */
-    internal val typingLanguage get() = typingLayout(feedback.layout?.takeIf { Spoken.enabled(it, feedback.arabicLayout, feedback.hebrewLayout) },
+    internal val typingLanguage get() = typingLayout(feedback.layout?.takeIf { feedback.layoutEnabled(it) },
         preferences.spoken)?.layoutCode
     /** Labs › Keyboard › Slide space to switch layout: the layouts a slide cycles through, the pinned or dictation layout first:
      * those of the phone's languages (Hex's Labs layouts only while their switches are on), or every layout when the phone
@@ -603,7 +603,7 @@ class HexKeyboard : InputMethodService() {
     /** A swipe in a dictation language without a typing model types nothing: the strip names the language until typing
      * starts, a tap or its ✕ (in place of Hex Preview's update line, which comes back in the next field). */
     private fun swipeUnavailable() {
-        val language = swipeUnreadableIn(feedback.layout?.takeIf { Spoken.enabled(it, feedback.arabicLayout, feedback.hebrewLayout) }, preferences.spoken) ?: return
+        val language = swipeUnreadableIn(feedback.layout?.takeIf { feedback.layoutEnabled(it) }, preferences.spoken) ?: return
         view?.notice(StripNotice(getString(R.string.keyboard_note_swipe, language), getString(R.string.keyboard_note_dismiss),
             tap = {}, dismiss = {}))
     }
