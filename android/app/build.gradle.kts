@@ -153,7 +153,9 @@ android {
         buildConfigField("String", "FEEDBACK_KEY", "\"$feedbackKey\"")
         // Labs › Diagnostics: Hex Preview and debug builds (below), never the Play release.
         buildConfigField("boolean", "DIAGNOSTICS", "false")
-        ndk { abiFilters += "arm64-v8a" }
+        // -PhexTestAbi=x86_64 adds that ABI for the emulator tests (android/README.md › Emulator tests). The app itself is arm64.
+        ndk { abiFilters += "arm64-v8a"; providers.gradleProperty("hexTestAbi").orNull?.let { abiFilters += it } }
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         externalNativeBuild.cmake {
             arguments += listOf("-DANDROID_STL=c++_static", "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON")
             targets += listOf("hexspeech", "hexenglish")
@@ -296,4 +298,8 @@ dependencies {
     // The keyboard's emoji panel (Apache 2.0): categories, recents and skin tones, all kept on the device.
     implementation("androidx.emoji2:emoji2-emojipicker:1.7.0")
     testImplementation("junit:junit:4.13.2")
+    // The emulator tests (src/androidTest): they drive the keyboard on screen the way a finger does.
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")
 }
