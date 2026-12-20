@@ -60,9 +60,9 @@ internal class ModelStore private constructor(private val name: String, private 
             wifiFirst = true)
         /** Labs › Hebrew dictation, the smaller choice and the default: the same weights quantized to q5_0 with whisper.cpp's
          * quantizer. ivrit.ai publishes none, so this is a community upload (`JoaoZaokk/ivrit-whisper-large-v3-turbo-ggml`,
-         * pinned by revision) whose file is byte for byte the one three other uploaders' q5_0 files are (same SHA-256), and
-         * whose f16 is ivrit.ai's own. Hex has not reproduced it from ivrit.ai's file, and its uploader checked it on
-         * Portuguese and English speech, not Hebrew: both are still to be done before this ships. */
+         * pinned by revision) whose file is byte for byte the one three other uploaders' q5_0 files are (same SHA-256).
+         * Hex reproduced it: whisper.cpp's quantizer (the commit Hex pins) run on ivrit.ai's own fp16 file gives the same
+         * SHA-256. Still to do before this ships: check its accuracy on Hebrew speech. */
         val hebrewQuantized = ModelStore("ivrit-whisper-large-v3-turbo-q5_0", 574041195L, "6c1da92e8e41dd64b8cc402eee7eb7a433d2152567e1a4d9cf181fefcc67a572",
             "https://huggingface.co/JoaoZaokk/ivrit-whisper-large-v3-turbo-ggml/resolve/7caf56da903afb6adf616b56ac4bbe59485e15aa/ggml-ivrit-whisper-large-v3-turbo-q5_0.bin", "bin",
             wifiFirst = true)
