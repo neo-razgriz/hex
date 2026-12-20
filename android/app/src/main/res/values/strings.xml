@@ -295,6 +295,8 @@
     <string name="hide_emoji_key_detail">Removes the emoji key on the letters and gives space its room. Nothing replaces it. The Emoji tool in Keyboard tools still opens emoji</string>
     <string name="emoji_on_enter">Emoji on Enter</string>
     <string name="emoji_on_enter_detail">Removes the emoji key on the letters and gives space its room. Hold Enter for emoji, as SwiftKey does</string>
+    <string name="tap_edits_word">Edit a tapped word</string>
+    <string name="tap_edits_word_detail">Tapping in a word moves the cursor to its end, underlines it and shows suggestions for it, as SwiftKey does</string>
     <string name="hide_typed_word">Hide the typed word</string>
     <string name="hide_typed_word_detail">The suggestion strip never offers the word exactly as typed, only other words. Space types it</string>
     <string name="slide_layout">Slide space to switch layout</string>
@@ -360,6 +362,8 @@
     <string name="custom_height_percent">%1$d%%</string>
     <!-- Labs › Keyboard › Key colors, iPhone Hex's words. -->
     <string name="key_colors">Key colors</string>
+    <string name="keyboard_theme">Theme</string>
+    <string name="keyboard_menu_theme">Theme</string>
     <string name="key_color">Color</string>
     <string name="key_color_black">Black</string>
     <string name="key_color_contrast">High contrast</string>

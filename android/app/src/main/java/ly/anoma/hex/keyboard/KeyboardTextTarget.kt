@@ -21,6 +21,8 @@ internal interface KeyboardTextTarget {
     fun beginBatch()
     fun endBatch()
     fun setSelection(start: Int, end: Int): Boolean
+    /** Marks [start] to [end] as the editor's composing text, underlined, for the word being edited. A target with none does nothing. */
+    fun setComposingRegion(start: Int, end: Int): Boolean = false
     fun performEditorAction(id: Int): Boolean
     fun defaultEditorAction(): Boolean
     fun sendKey(code: Int)
@@ -43,6 +45,7 @@ internal class InputConnectionTarget(private val ime: InputMethodService) : Keyb
     override fun beginBatch() { ic?.beginBatchEdit() }
     override fun endBatch() { ic?.endBatchEdit() }
     override fun setSelection(start: Int, end: Int) = ic?.setSelection(start, end) ?: false
+    override fun setComposingRegion(start: Int, end: Int) = ic?.setComposingRegion(start, end) ?: false
     override fun performEditorAction(id: Int) = ic?.performEditorAction(id) ?: false
     override fun defaultEditorAction() = ime.sendDefaultEditorAction(true)
     override fun sendKey(code: Int) = ime.sendDownUpKeyEvents(code)

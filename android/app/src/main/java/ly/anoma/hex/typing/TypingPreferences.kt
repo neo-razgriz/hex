@@ -95,9 +95,9 @@ internal class TypingPreferences(private val prefs: SharedPreferences) {
         get() = prefs.getBoolean(SWIPE_DELETE_LETTERS, false)
         set(value) { prefs.edit().putBoolean(SWIPE_DELETE_LETTERS, value).apply() }
     /** Labs › Keyboard › Delete words when held: a held Delete removes whole words, slowly at first and faster the
-     * longer it is held ([ly.anoma.hex.keyboard.HeldDeleteWords]), as SwiftKey's does (#3007). Off by default. */
+     * longer it is held ([ly.anoma.hex.keyboard.HeldDeleteWords]), as SwiftKey's does (#3007). On by default in this fork. */
     var deleteWords: Boolean
-        get() = prefs.getBoolean(DELETE_WORDS, false)
+        get() = prefs.getBoolean(DELETE_WORDS, true)
         set(value) { prefs.edit().putBoolean(DELETE_WORDS, value).apply() }
     /** Labs › Keyboard › Delete words when held › Initial delay: the gap after the first word, in ms (#3032). Kept
      * while the lab is off. */
@@ -134,6 +134,11 @@ internal class TypingPreferences(private val prefs: SharedPreferences) {
     var hideEmojiKey: Boolean
         get() = prefs.getBoolean(HIDE_EMOJI_KEY, false)
         set(value) { prefs.edit().putBoolean(HIDE_EMOJI_KEY, value).apply() }
+    /** Labs › Keyboard › Edit a tapped word: the cursor, once it rests in a word, goes to the word's end, the word is underlined
+     * and its suggestions show, as SwiftKey's do. On by default in this fork. */
+    var tapEditsWord: Boolean
+        get() = prefs.getBoolean(TAP_EDITS_WORD, true)
+        set(value) { prefs.edit().putBoolean(TAP_EDITS_WORD, value).apply() }
     /** Labs › Keyboard › Hide the typed word: the strip never offers the word as typed (space types it). On by default in this fork. */
     var hideTypedWord: Boolean
         get() = prefs.getBoolean(HIDE_TYPED_WORD, true)
@@ -165,9 +170,9 @@ internal class TypingPreferences(private val prefs: SharedPreferences) {
         get() = prefs.getBoolean(MARKS_KEEP_SPACE, false)
         set(value) { prefs.edit().putBoolean(MARKS_KEEP_SPACE, value).apply() }
     /** Labs › Keyboard › Click when a hold opens: with Haptics on, a held key plays a key press's click the moment its
-     * symbols or accents open (#3006). Off by default. */
+     * symbols or accents open (#3006). On by default in this fork. */
     var holdClick: Boolean
-        get() = prefs.getBoolean(HOLD_CLICK, false)
+        get() = prefs.getBoolean(HOLD_CLICK, true)
         set(value) { prefs.edit().putBoolean(HOLD_CLICK, value).apply() }
     /** Labs › Keyboard › Tick while sliding: with Haptics on, a space bar slide (or the Hold space trackpad) ticks for
      * each character the cursor moves, and a Delete slide for each word its selection gains or loses (#3453). Off by default. */
@@ -396,6 +401,7 @@ internal class TypingPreferences(private val prefs: SharedPreferences) {
         const val HIDE_EMOJI_KEY = "hideEmojiKey"
         const val SLIDE_LAYOUT = "slideLayout"
     const val HIDE_TYPED_WORD = "hideTypedWord"
+        const val TAP_EDITS_WORD = "tapEditsWord"
         const val RELEASE_TICKS = "releaseTicks"
         const val LEARN_WORDS = "learnWords"
         const val ADAPTIVE_TOUCH = "adaptiveTouch"

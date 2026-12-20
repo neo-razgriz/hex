@@ -103,6 +103,8 @@ internal class KeyboardEngine(
         /** The fix and the decoder's readings wait for this pause in typing: working them out costs a
          * search (2 ms median, 16 ms p95 per letter on the API 31 emulator), which shouldn't delay keys. */
         const val CHIP_PAUSE_MS = 100L
+        /** The cursor must rest this long in a word before a tap reopens it ([reopenAtCaret]), so a slide through text does not. */
+        const val REOPEN_MS = 150L
         /** Undo dictation stays this long unless something else happens first (iPhone Hex: 12 s). */
         const val UNDO_MS = 12_000L
     }
@@ -341,6 +343,10 @@ internal class KeyboardEngine(
                 forgetSwipe(); retries.forget(); showStrip(emptyList())
             }
             refreshCaps()
+            // Labs › Keyboard › Edit a tapped word: once the cursor settles in a word, it goes to the word's end, the word is
+            // underlined and its suggestions show, as SwiftKey's do.
+            main?.removeCallbacks(reopenAtCaret)
+            if (newSelStart == newSelEnd && oldSelStart >= 0 && feedback.tapEditsWord) main?.postDelayed(reopenAtCaret, REOPEN_MS)
             // The strip's Undo tool follows the autocorrection still being right before the cursor.
             if (feedback.keyboardTools && undo != null) surface?.toolsChanged()
         }
@@ -914,6 +920,34 @@ internal class KeyboardEngine(
         w.reopen(token, prefix)
         showSuggestions(w)
         return true
+    }
+
+    private val reopenAtCaret = Runnable { reopenAtCaret() }
+    /** The cursor rests in or at the end of a word nobody is typing: the cursor moves to the word's end, the word becomes the
+     * composing (underlined) text, and its suggestions show. Not in a secure field, on the symbols, with a selection, while a
+     * dictation, swipe or autocorrection is still undoable, or in a handle, path or number. */
+    private fun reopenAtCaret() {
+        if (secure || symbols || keyEventEditor || !correctingField || !target.connected || composing || hasSelection() || selStart < 0) return
+        if (emojiQuery != null || dictated != null || undo != null || swiped != null || takenBack != null) return
+        val w = word ?: return
+        if (w.token.isNotEmpty() || w.standIn) return
+        val before = target.before(48) ?: return
+        val head = TypingWord.currentToken(before) ?: return
+        if (head.isEmpty() || !head.last().isLetter() || !before.endsWith(head)) return
+        val tail = (target.after(48) ?: "").takeWhile { it.isLetter() || it == '\'' || it == '\u2019' }
+        val text = head + tail
+        if (text.length > TypingWord.MAX_LENGTH) return
+        val start = selStart - head.length
+        val end = selStart + tail.length
+        target.beginBatch()
+        if (tail.isNotEmpty()) { recordExpectedCaret(end); target.setSelection(end, end) }
+        target.setComposingRegion(start, end)
+        target.endBatch()
+        if (tail.isEmpty()) recordExpectedCaret(end)
+        composing = true; composingStart = start
+        prefix = before.dropLast(head.length).takeLast(40)
+        w.reopen(text, prefix)
+        showSuggestions(w)
     }
 
     private fun sameSpelling(a: String, b: String) = a.replace('\u2019', '\'') == b.replace('\u2019', '\'')

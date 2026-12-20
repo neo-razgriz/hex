@@ -67,12 +67,12 @@ private enum class Page(val title: Int) {
     Styles(R.string.settings_style),
     Policy(R.string.settings_privacy_policy), Licences(R.string.settings_licences), Licence(R.string.settings_licences),
     Feedback(R.string.feedback_send_feedback), Diagnostics(R.string.diagnostics),
-    Replacements(R.string.words_replacements), WordsFile(R.string.words_file), KeyColors(R.string.key_color),
+    Replacements(R.string.words_replacements), WordsFile(R.string.words_file), KeyColors(R.string.keyboard_theme),
     HoldDelays(R.string.hold_delay), Holds(R.string.hold_space), Sounds(R.string.dictation_sound);
     val parent get() = when (this) {
-        Diagnostics, KeyColors, HoldDelays, Holds, Sounds -> Labs
+        Diagnostics, HoldDelays, Holds, Sounds -> Labs
         Language, Shown, Models, Styles, Replacements, WordsFile -> Dictation
-        Layout, Height -> Keyboard
+        Layout, Height, KeyColors -> Keyboard
         Policy, Licences -> Privacy
         Licence -> Licences
         else -> Home
@@ -226,6 +226,7 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
     val slideLayout = remember(revision) { typing.slideLayout }
     val releaseTicks = remember(revision) { typing.releaseTicks }
     val hideTypedWord = remember(revision) { typing.hideTypedWord }
+    val tapEditsWord = remember(revision) { typing.tapEditsWord }
     val hebrewModel = remember(revision) { speech.hebrewModel }
     val hebrewFull = remember(revision) { speech.hebrewFullPrecision }
     val hebrewStore = if (hebrewFull) ModelStore.hebrew else ModelStore.hebrewQuantized
@@ -261,8 +262,7 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
     var speechRecognizer by remember { mutableStateOf(SpeechRecognizerLab.enabled(context)) }
     val dictationSounds = remember(revision) { speech.dictationSounds }
     val soundSet = remember(revision) { speech.soundSet }
-    val keyColors = remember(revision) { typing.keyColors }
-    val keyColor = remember(revision) { typing.keyColor }
+    val drawnColor = remember(revision) { typing.drawnKeyColor }
     val hardwareKeyboard = remember(revision) { typing.hardwareKeyboard }
     val holdDelay = remember(revision) { typing.holdDelay }
     val testOnHome = remember(revision) { typing.testKeyboardOnHome }
@@ -463,6 +463,8 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                             Entry(stringResource(R.string.settings_keyboard_layout),
                                 if (selectedLayout == null) stringResource(R.string.settings_layout_follows, automatic.label) else null,
                                 selectedLayout?.label ?: stringResource(R.string.settings_automatic), { open(Page.Layout) })
+                            Rule(); Entry(stringResource(R.string.keyboard_theme), value = stringResource(drawnColor.label),
+                                action = { open(Page.KeyColors) })
                             Rule(); Entry(stringResource(R.string.settings_keyboard_height),
                                 value = if (customHeight != null) stringResource(R.string.custom_height_percent, customHeight) else stringResource(height.label),
                                 action = { open(Page.Height) })
@@ -484,6 +486,8 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                                 emojiOnEnter, noteLines = Int.MAX_VALUE) { typing.emojiOnEnter = it }
                             Rule(); Toggle(stringResource(R.string.hide_emoji_key), stringResource(R.string.hide_emoji_key_detail),
                                 hideEmojiKey, noteLines = Int.MAX_VALUE) { typing.hideEmojiKey = it }
+                            Rule(); Toggle(stringResource(R.string.tap_edits_word), stringResource(R.string.tap_edits_word_detail),
+                                tapEditsWord, noteLines = Int.MAX_VALUE) { typing.tapEditsWord = it }
                             Rule(); Toggle(stringResource(R.string.hide_typed_word), stringResource(R.string.hide_typed_word_detail),
                                 hideTypedWord, noteLines = Int.MAX_VALUE) { typing.hideTypedWord = it }
                             Rule(); Toggle(stringResource(R.string.slide_layout), stringResource(R.string.slide_layout_detail),
@@ -889,14 +893,6 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                                 // Labs › Keyboard › Custom height: off, the keys are Settings › Keyboard › Height's step.
                                 CustomHeightRows(typing, revision)
                                 Rule()
-                                // Labs › Keyboard › Key colors: iPhone Hex's key themes, the keys only. Off, the keys are
-                                // Automatic's whatever Color says; the choice is kept for the next time it is on.
-                                Toggle(stringResource(R.string.key_colors), null, keyColors) { typing.keyColors = it }
-                                if (keyColors) {
-                                    Rule()
-                                    Entry(stringResource(R.string.key_color), value = stringResource(keyColor.label),
-                                        action = { open(Page.KeyColors) })
-                                }
                                 Rule()
                                 Toggle(stringResource(R.string.test_keyboard_on_home), stringResource(R.string.test_keyboard_on_home_detail),
                                     testOnHome) { typing.testKeyboardOnHome = it }
@@ -928,7 +924,9 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                     Page.KeyColors -> Card {
                         KeyColor.entries.forEachIndexed { i, it ->
                             if (i != 0) Rule()
-                            Entry(stringResource(it.label), value = if (it == keyColor) "✓" else "", action = { typing.keyColor = it; open(Page.Labs) })
+                            // A theme is chosen here and in the Hex menu: choosing one turns the key colours on, Automatic is none.
+                            Entry(stringResource(it.label), value = if (it == drawnColor) "✓" else "",
+                                action = { typing.keyColors = true; typing.keyColor = it; open(Page.Keyboard) })
                         }
                     }
                     Page.HoldDelays -> HoldDelayPage(typing, revision, holdDelay) { open(Page.Labs) }

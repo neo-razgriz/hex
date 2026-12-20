@@ -21,7 +21,7 @@ internal class SpeechMenu(context: Context, private val ime: HexKeyboard,
     private enum class Page(val title: Int) {
         Home(R.string.keyboard_menu), Style(R.string.keyboard_menu_style), Language(R.string.keyboard_menu_language),
         NextDictation(R.string.keyboard_menu_next_dictation), Feedback(R.string.keyboard_menu_feedback),
-        Accents(R.string.keyboard_menu_accents), Clipboard(R.string.keyboard_menu_clipboard),
+        Accents(R.string.keyboard_menu_accents), Clipboard(R.string.keyboard_menu_clipboard), Theme(R.string.keyboard_menu_theme),
     }
     private val body = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private var page = Page.Home
@@ -66,6 +66,7 @@ internal class SpeechMenu(context: Context, private val ime: HexKeyboard,
                 if (ime.feedback.clipboardHistory && !ime.engine.secure)
                     row(s(R.string.keyboard_menu_clipboard), s(R.string.keyboard_menu_arrow)) { clipboardPage(direct = false) }
                 row(s(R.string.keyboard_menu_style), more(s(prefs.style.label))) { show(Page.Style) }
+                row(s(R.string.keyboard_menu_theme), more(s(ime.feedback.drawnKeyColor.label))) { show(Page.Theme) }
                 row(s(R.string.keyboard_menu_language), more(prefs.language?.label ?: automatic())) { show(Page.Language) }
                 if (prefs.translation && prefs.translatable)
                     row(s(R.string.keyboard_menu_next_dictation),
@@ -89,6 +90,12 @@ internal class SpeechMenu(context: Context, private val ime: HexKeyboard,
                     row(s(R.string.voice_only), "") { close(); ime.collapseKeys() }
                 // The system's own switcher sits in the navigation bar; this reaches the next keyboard without it.
                 row(s(R.string.keyboard_next), "") { close(); ime.nextIme() }
+            }
+            // The key themes (Settings › Keyboard › Theme): choosing one turns the key colours on, Automatic is none.
+            Page.Theme -> KeyColor.entries.forEach { value ->
+                row(s(value.label), if (ime.feedback.drawnKeyColor == value) chosen else "") {
+                    ime.feedback.keyColors = true; ime.feedback.keyColor = value; home()
+                }
             }
             Page.Feedback -> {
                 val f = ime.feedback

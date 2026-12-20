@@ -30,6 +30,7 @@ import androidx.emoji2.emojipicker.EmojiPickerView
 import ly.anoma.hex.R
 import ly.anoma.hex.speech.DictationLanguage
 import ly.anoma.hex.speech.LetterCase
+import ly.anoma.hex.speech.Spoken
 import ly.anoma.hex.typing.KeyGrid
 import ly.anoma.hex.typing.KeyPoint
 import ly.anoma.hex.typing.KeyRect
@@ -314,7 +315,12 @@ internal class KeyPlaneView(context: Context, private val ime: HexKeyboard, priv
                         if (!spaceGesture.still) removeCallbacks(holdSpace)
                         spaceDx = e.getX(idx) - spaceDownX
                         // Labs › Keyboard › Slide space to switch layout: the slide is for the layout, not the cursor.
-                        if (ime.feedback.slideLayout && !searching && !spaceGesture.held) return@setOnTouchListener true
+                        if (ime.feedback.slideLayout && !searching && !spaceGesture.held) {
+                            // Past the distance that switches, the bar already names the layout the lift will switch to.
+                            val far = kotlin.math.abs(spaceDx) >= maxOf(LAYOUT_SLIDE * density, slop * 1.5f)
+                            spaceKey.label?.text = (if (far) slideTarget(spaceDx) else null)?.let { "\u2039  ${it.label}  \u203A" } ?: restingSpaceLabel
+                            return@setOnTouchListener true
+                        }
                         // After a hold the trackpad starts at the first whole character, not on a drift under one.
                         if (characters != null && !searching && (characters != 0 || cursorSlide != null)) {
                             val moved = (cursorSlide ?: ime.engine.cursorSlide().also { cursorSlide = it }).moveTo(characters)
@@ -612,6 +618,8 @@ internal class KeyPlaneView(context: Context, private val ime: HexKeyboard, priv
             else -> commaLabel
         }
         val periodLabel = page.periodText
+        // The marks a hold of the period offers, in its corner as SwiftKey's: on the letters only.
+        period.hint(if (!page.symbols && page.pad == null) ",!?" else null)
         period.label?.text = periodLabel
         period.contentDescription = if (periodLabel == ".") context.getString(R.string.keyboard_period) else periodLabel
         // An app's own label, else Gboard's symbol for the editor's action.
@@ -987,7 +995,12 @@ internal class KeyPlaneView(context: Context, private val ime: HexKeyboard, priv
             when {
                 talkingKey === k -> { talkingKey = null; v.isPressed = false; ime.finishSpeech(); done() }
                 swipes && strokeKey === k && swipe != null -> { roll.up(k); strokeMoved(k, e); finishSwipe(); done() }
-                else -> { if (strokeKey === k) forgetStroke(); if (roll.up(k) && finish()) k.typedOnLift() }
+                else -> {
+                    if (strokeKey === k) forgetStroke()
+                    // A key held open for its options ticks as it lifts, whether it types the key or an option.
+                    val chose = feedback.choosing
+                    if (roll.up(k)) { val typed = finish(); if (typed || chose) k.typedOnLift() }
+                }
             }
         }
         k.setOnTouchListener { v, e ->
@@ -1313,6 +1326,13 @@ internal class KeyPlaneView(context: Context, private val ime: HexKeyboard, priv
         pendingTalk?.let(::removeCallbacks); pendingTalk = null
         feedback.clear()
     }
+    private var restingSpaceLabel = ""
+    /** The layout a slide of [dx] pixels would switch to, or null when there is none. */
+    private fun slideTarget(dx: Float): Spoken? {
+        val all = ime.switchableLayouts()
+        if (all.size < 2) return null
+        return all[(all.indexOf(ime.layoutLanguage).coerceAtLeast(0) + if (dx > 0) 1 else -1).mod(all.size)]
+    }
     fun refreshSpace() {
         val next = ime.preferences.options(ime.nextEnglish)
         // Translation is always from Spanish, also while Automatic listens for it among other languages.
@@ -1322,7 +1342,9 @@ internal class KeyPlaneView(context: Context, private val ime: HexKeyboard, priv
         // What TalkBack's long click does, which follows Labs › Keyboard › Hold space: dictate on and off, or the list.
         spaceKey.longClickLabel = if (ime.feedback.holdSpace.hold == HoldSpace.Hold.Dictation)
             context.getString(R.string.keyboard_space_dictate_action) else context.getString(R.string.keyboard_space_language_action, label)
-        spaceKey.label?.text = label
+        // Slide space to switch layout: arrows say a slide changes the language, and the name follows the slide ([slideTarget]).
+        restingSpaceLabel = if (ime.feedback.slideLayout && ime.switchableLayouts().size >= 2) "\u2039  $label  \u203A" else label
+        spaceKey.label?.text = restingSpaceLabel
         spaceKey.labelSize = if (next.translate) 12f else 14f
         spaceKey.requestLayout() // A longer language name is fitted to the bar again.
     }
