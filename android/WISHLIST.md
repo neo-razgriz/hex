@@ -13,6 +13,12 @@ Status as of the `claude/beautiful-johnson-ib1iyr` branch. "Built" means written
 | 5 | Word suggestions are poor (the left slot is always the typed word in quotes) | Withdrawn: English autocomplete is fine. Only Hebrew (6) lacks suggestions |
 | 6 | Hebrew word suggestions | Researched, not started. See below |
 
+| 7 | Fork defaults: the Labs I built start on (Hebrew layout, Hebrew dictation, Fast model, Emoji on Enter, Slide space, Tick on every release) | Built. Hide the emoji key stays off, because Emoji on Enter already removes the key. Say if you want other toggles on by default |
+| 8 | Sort the Labs options into proper categories (existing ones where they fit, new ones where not) | Wishlisted. HexSettings.kt is one 1,000 line screen, so this is a restructure of its Labs section |
+| 9 | Make the Models button at the bottom of Dictation useful: pick the model for each language, download and delete models | Wishlisted. Needs a Models page that lists Whisper small, Faster English (Parakeet), the Hebrew q5_0 and full precision files and the Zipformer, each with a download, delete and use for this language action. Today those rows are scattered through Labs |
+| 10 | Languages shown by checkbox: only the checked ones appear in the lists | Wishlisted. Needs a saved set of shown languages, a checkbox list in settings, and the keyboard's Language page, Keyboard layout and dictation language pickers filtered by it (always keeping the active one) |
+| 11 | Backspacing to the end of the previous word shows autocorrect suggestions for that word | Wishlisted after reading the code. `KeyboardEngine.delete()` resets the word once the space is gone, and `TypingWord.restored()` makes a literal-only word with no taps, which offers no fixes. A real fix needs a reopened word that suggests from the letters alone (near words and completions, not spatial reading of taps that no longer exist), then a test for it |
+
 ## Notes on what was built
 
 1. **Emoji on Enter.** On the letters page the emoji key is removed and space takes its width. Enter gets a small emoji in its corner. Holding Enter offers an emoji, and lifting on it opens the emoji panel. The symbol pages keep their number pad key. `KeyboardPage.emojiOnEnter`, `KeyPlaneView.layBottom`.

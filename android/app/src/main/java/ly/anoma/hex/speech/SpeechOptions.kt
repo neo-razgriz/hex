@@ -280,12 +280,12 @@ internal class SpeechPreferences(private val context: Context) {
         set(value) { prefs.edit().putBoolean("fastEnglishOffByHand", value).apply() }
     // Labs › Hebrew dictation, off by default: Hebrew dictations use ivrit.ai's downloaded Hebrew model once it is there.
     var hebrewModel: Boolean
-        get() = prefs.getBoolean("hebrewModel", false)
+        get() = prefs.getBoolean("hebrewModel", true)
         set(value) { prefs.edit().putBoolean("hebrewModel", value).apply() }
     // Labs › Hebrew dictation › Full precision model: the unquantized file instead of the smaller quantized one (the default).
     /** Labs › Hebrew dictation › Fast model: ivrit.ai's small Zipformer first, the Whisper model when it isn't there. */
     var hebrewFast: Boolean
-        get() = prefs.getBoolean("hebrewFast", false)
+        get() = prefs.getBoolean("hebrewFast", true)
         set(value) { prefs.edit().putBoolean("hebrewFast", value).apply() }
     var hebrewFullPrecision: Boolean
         get() = prefs.getBoolean("hebrewFullPrecision", false)

@@ -119,28 +119,28 @@ internal class TypingPreferences(private val prefs: SharedPreferences) {
         get() = prefs.getBoolean(ARABIC_LAYOUT, false)
         set(value) { prefs.edit().putBoolean(ARABIC_LAYOUT, value).apply() }
     /** Labs › Keyboard › Hebrew layout: עברית's keys join Keyboard › Keyboard layout (Hebrew types as tapped, with no
-     * typing model). Off by default, and the chosen layout is kept while it is off, as Arabic's is. */
+     * typing model). On by default in this fork, and the chosen layout is kept while it is off, as Arabic's is. */
     var hebrewLayout: Boolean
-        get() = prefs.getBoolean(HEBREW_LAYOUT, false)
+        get() = prefs.getBoolean(HEBREW_LAYOUT, true)
         set(value) { prefs.edit().putBoolean(HEBREW_LAYOUT, value).apply() }
     /** Labs › Keyboard › Emoji on Enter: no emoji key beside the space bar on the letters, its room goes to space, and a small
-     * emoji in Enter's corner says holding Enter opens the emoji panel, as SwiftKey's does. Off by default. */
+     * emoji in Enter's corner says holding Enter opens the emoji panel, as SwiftKey's does. On by default in this fork. */
     var emojiOnEnter: Boolean
-        get() = prefs.getBoolean(EMOJI_ON_ENTER, false)
+        get() = prefs.getBoolean(EMOJI_ON_ENTER, true)
         set(value) { prefs.edit().putBoolean(EMOJI_ON_ENTER, value).apply() }
     /** Labs › Keyboard › Hide the emoji key: no emoji key on the letters, its room goes to space, and nothing replaces it. */
     var hideEmojiKey: Boolean
         get() = prefs.getBoolean(HIDE_EMOJI_KEY, false)
         set(value) { prefs.edit().putBoolean(HIDE_EMOJI_KEY, value).apply() }
     /** Labs › Keyboard › Slide space to switch layout: a slide across the space bar switches the keyboard layout (right for the
-     * next, left for the previous) among the layouts of the phone's languages, instead of moving the cursor. Off by default. */
+     * next, left for the previous) among the layouts of the phone's languages, instead of moving the cursor. On by default in this fork. */
     var slideLayout: Boolean
-        get() = prefs.getBoolean(SLIDE_LAYOUT, false)
+        get() = prefs.getBoolean(SLIDE_LAYOUT, true)
         set(value) { prefs.edit().putBoolean(SLIDE_LAYOUT, value).apply() }
     /** Labs › Keyboard › Tick on every release: with Haptics on, every key that types as it lifts ticks, not only one held for
-     * [KeyboardMetrics.RELEASE_TICK_MS] or more. Off by default. */
+     * [KeyboardMetrics.RELEASE_TICK_MS] or more. On by default in this fork. */
     var releaseTicks: Boolean
-        get() = prefs.getBoolean(RELEASE_TICKS, false)
+        get() = prefs.getBoolean(RELEASE_TICKS, true)
         set(value) { prefs.edit().putBoolean(RELEASE_TICKS, value).apply() }
     /** Labs › Keyboard › SwiftKey words: the words imported from another keyboard's export ([ImportedWords])
      * join your own words in suggestions. Off by default; the imported list stays on the phone while off. */
