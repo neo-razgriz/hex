@@ -363,6 +363,9 @@
     <!-- Labs › Keyboard › Key colors, iPhone Hex's words. -->
     <string name="key_colors">Key colors</string>
     <string name="keyboard_theme">Theme</string>
+    <string name="theme_default">Default</string>
+    <string name="theme_default_detail">The keyboard as it is, light or dark with the phone</string>
+    <string name="theme_colors">Key colors</string>
     <string name="keyboard_menu_theme">Theme</string>
     <string name="key_color">Color</string>
     <string name="key_color_black">Black</string>

@@ -25,8 +25,8 @@ The review of these changes is in [REVIEW.md](REVIEW.md). The Review column name
 | 15 | Tapping a word moves the cursor to its end | Built, Keyboard > Edit a tapped word (on by default). Once the cursor rests in a word for 150 ms, it moves to the word's end |  |
 | 16 | The tapped word is underlined and its suggestions show (SwiftKey's generic behaviour) | Built with 15: the word becomes the underlined composing text and the strip shows the same suggestions as backspacing into it. Not tried on a phone |  |
 | 17 | Held backspace deletes whole words, on by default | Built: the existing Delete words when held setting is on by default in the fork |  |
-| 18 | The Hebrew dictionary is empty | Not understood yet. The Hebrew word list loads in tests and CI. See the questions in REVIEW.md, and tell me what you see (strip with no words, or something in Android's dictionary settings) |  |
-| 19 | Themes in the Hex menu and in settings | Built: Keyboard > Theme in settings and Theme in the Hex menu. Choosing one turns the key colors on, Automatic turns them off. The Labs key colors toggle is gone |  |
+| 18 | Android's red underline and Add to dictionary on Hebrew words (seen with Gboard and Hex, not SwiftKey) | Not fixable from the keyboard as far as I could find. It comes from the system spell checker, which follows Android's own spell checker languages, not the keyboard. Workaround on the phone: Settings > System > Languages > Spell checker, turn it off or add Hebrew. Why SwiftKey avoids it is unknown. Open |  |
+| 19 | Themes in the Hex menu and in settings | Built: Keyboard > Theme in settings and Theme in the Hex menu. The default layout comes first, with the key colors listed below it as its customization. A color turns the key colors on, the default turns them off. The Labs key colors toggle is gone |  |
 
 ## Notes on what was built
 

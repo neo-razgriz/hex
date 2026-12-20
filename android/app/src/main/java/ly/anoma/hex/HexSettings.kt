@@ -463,7 +463,7 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                             Entry(stringResource(R.string.settings_keyboard_layout),
                                 if (selectedLayout == null) stringResource(R.string.settings_layout_follows, automatic.label) else null,
                                 selectedLayout?.label ?: stringResource(R.string.settings_automatic), { open(Page.Layout) })
-                            Rule(); Entry(stringResource(R.string.keyboard_theme), value = stringResource(drawnColor.label),
+                            Rule(); Entry(stringResource(R.string.keyboard_theme), value = stringResource(if (drawnColor == KeyColor.Automatic) R.string.theme_default else drawnColor.label),
                                 action = { open(Page.KeyColors) })
                             Rule(); Entry(stringResource(R.string.settings_keyboard_height),
                                 value = if (customHeight != null) stringResource(R.string.custom_height_percent, customHeight) else stringResource(height.label),
@@ -921,12 +921,20 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                             })
                         }
                     }
-                    Page.KeyColors -> Card {
-                        KeyColor.entries.forEachIndexed { i, it ->
-                            if (i != 0) Rule()
-                            // A theme is chosen here and in the Hex menu: choosing one turns the key colours on, Automatic is none.
-                            Entry(stringResource(it.label), value = if (it == drawnColor) "✓" else "",
-                                action = { typing.keyColors = true; typing.keyColor = it; open(Page.Keyboard) })
+                    // The keys' colours are a customization of the default layout: the default as it is, or its keys in a colour. The
+                    // choice is made here and in the Hex menu. A colour turns the key colours on, the default turns them off.
+                    Page.KeyColors -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        fun choose(it: KeyColor) { typing.keyColors = true; typing.keyColor = it; open(Page.Keyboard) }
+                        Card {
+                            Entry(stringResource(R.string.theme_default), stringResource(R.string.theme_default_detail),
+                                value = if (drawnColor == KeyColor.Automatic) "✓" else "", action = { choose(KeyColor.Automatic) })
+                        }
+                        Label(stringResource(R.string.theme_colors), muted = true, size = 14, mod = Modifier.padding(start = 16.dp))
+                        Card {
+                            KeyColor.entries.filter { it != KeyColor.Automatic }.forEachIndexed { i, it ->
+                                if (i != 0) Rule()
+                                Entry(stringResource(it.label), value = if (it == drawnColor) "✓" else "", action = { choose(it) })
+                            }
                         }
                     }
                     Page.HoldDelays -> HoldDelayPage(typing, revision, holdDelay) { open(Page.Labs) }

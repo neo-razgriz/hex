@@ -58,7 +58,7 @@ Gathered while working through the findings. None of them blocked the work, each
 6. **D8.** Merge Emoji on Enter and Hide the emoji key into one choice (Key, On Enter, Off)?
 7. **3b.** The Graphite key color is a guess at SwiftKey's grey. A screenshot of the keyboard you want to match would let me tune it.
 8. **11.** The reopened word offers completions only. Do you also want typo corrections there? That needs a new way to read the typed letters without taps.
-9. **Wishlist 18 (Hebrew dictionary empty).** What exactly is empty? The strip shows no Hebrew words while typing, the next-word suggestions on an empty strip (SwiftKey shows three, see your video), or Android's own dictionary (the red underlines and Add to dictionary)? The red underlines come from the app's spell checker (WhatsApp here), not from Hex.
-10. **Wishlist 15 and 16.** Tapping a word now moves the cursor to its end and underlines it. SwiftKey does the same. If you want to keep the cursor where you tapped (and only underline), say so.
-11. **Wishlist 12.** The bar shows arrows around the language name only when two or more layouts can be switched to. Tell me if you want them always.
-12. **Wishlist 19.** Themes: the Labs key colors toggle was removed and replaced by Keyboard > Theme. If you wanted both, say so.
+9. **Wishlist 18 (red underline on Hebrew).** Answered: it is Android's system spell checker. I could not find a way for a keyboard to switch it off, and cannot tell why SwiftKey avoids it. A fix to try on the phone first: Settings > System > Languages > Spell checker. If SwiftKey really behaves differently with that on, tell me the app you saw it in and I will dig further.
+10. **Wishlist 15 and 16.** Decided: parity with SwiftKey, as built.
+11. **Wishlist 12.** Decided: arrows only with two or more layouts, as built.
+12. **Wishlist 19.** Decided: one Theme. The default layout, with the key colors as its customization. Built.

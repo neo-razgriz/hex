@@ -34,6 +34,7 @@ internal class SpeechMenu(context: Context, private val ime: HexKeyboard,
     private fun s(id: Int) = context.getString(id)
     private fun more(value: String) = context.getString(R.string.keyboard_menu_more_value, value)
     private fun onOff(on: Boolean) = s(if (on) R.string.keyboard_on else R.string.keyboard_off)
+    private fun themeName(color: KeyColor) = if (color == KeyColor.Automatic) R.string.theme_default else color.label
     private val chosen get() = s(R.string.keyboard_menu_chosen)
     fun home() = show(Page.Home)
     fun language() = show(Page.Language)
@@ -66,7 +67,7 @@ internal class SpeechMenu(context: Context, private val ime: HexKeyboard,
                 if (ime.feedback.clipboardHistory && !ime.engine.secure)
                     row(s(R.string.keyboard_menu_clipboard), s(R.string.keyboard_menu_arrow)) { clipboardPage(direct = false) }
                 row(s(R.string.keyboard_menu_style), more(s(prefs.style.label))) { show(Page.Style) }
-                row(s(R.string.keyboard_menu_theme), more(s(ime.feedback.drawnKeyColor.label))) { show(Page.Theme) }
+                row(s(R.string.keyboard_menu_theme), more(s(themeName(ime.feedback.drawnKeyColor)))) { show(Page.Theme) }
                 row(s(R.string.keyboard_menu_language), more(prefs.language?.label ?: automatic())) { show(Page.Language) }
                 if (prefs.translation && prefs.translatable)
                     row(s(R.string.keyboard_menu_next_dictation),
@@ -93,7 +94,7 @@ internal class SpeechMenu(context: Context, private val ime: HexKeyboard,
             }
             // The key themes (Settings › Keyboard › Theme): choosing one turns the key colours on, Automatic is none.
             Page.Theme -> KeyColor.entries.forEach { value ->
-                row(s(value.label), if (ime.feedback.drawnKeyColor == value) chosen else "") {
+                row(s(themeName(value)), if (ime.feedback.drawnKeyColor == value) chosen else "") {
                     ime.feedback.keyColors = true; ime.feedback.keyColor = value; home()
                 }
             }
