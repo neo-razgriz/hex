@@ -27,7 +27,7 @@ class HighContrastTest {
     }
 
     @Test fun onlyTheAdaptiveThemesHaveASeparateDarkSet() {
-        assertEquals(listOf(KeyColor.HighContrast, KeyColor.FluentAdaptive), KeyColor.entries.filter { it.nightKeys != null })
+        assertEquals(setOf(KeyColor.HighContrast, KeyColor.FluentAdaptive), KeyColor.entries.filter { it.nightKeys != null }.toSet())
         assertEquals(KeyColor.HighContrast, KeyColor.of("contrast"))
         assertEquals(KeyColor.FluentAdaptive, KeyColor.of("fluent"))
     }
