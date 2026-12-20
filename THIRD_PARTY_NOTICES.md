@@ -254,6 +254,37 @@ and does not ship the weights.
 
 License: https://www.apache.org/licenses/LICENSE-2.0
 
+## ivrit.ai Zipformer2 (Hebrew) and sherpa-onnx
+
+ivrit.ai's `zipformer2-66m-streaming-he`, a Hebrew speech model. Creative Commons
+Attribution 4.0 (CC BY 4.0). Hex for Android downloads its int8 files for
+sherpa-onnx (`encoder.int8.onnx`, `decoder.int8.onnx`, `joiner.int8.onnx`,
+`tokens.txt`) from
+https://huggingface.co/ivrit-ai/zipformer2-66m-streaming-he/tree/ee769a2a13b887f91572eec349458bfb0fe79e7a
+when Labs > Hebrew dictation > Fast model is on, and does not ship the weights.
+Hex runs the files unchanged.
+
+License: https://creativecommons.org/licenses/by/4.0/
+
+sherpa-onnx 1.12.9 by the k2-fsa authors, which runs that model on the phone,
+with the ONNX Runtime it links. The Apache License 2.0 and the MIT License.
+Hex for Android packages its prebuilt `libsherpa-onnx-jni.so`, fetched at build
+time and pinned by SHA-256, and a copy of its Kotlin API.
+https://github.com/k2-fsa/sherpa-onnx
+
+License: https://www.apache.org/licenses/LICENSE-2.0
+
+## Hebrew word lists (OpenSubtitles 2018 and Hebrew Wikipedia)
+
+The Hebrew typing model for Hex for Android (`he.hextm`, `he.valid`) counts words
+from the Hebrew OpenSubtitles 2018 frequency list by Hermit Dave
+(https://github.com/hermitdave/FrequencyWords, content CC BY-SA 4.0, from
+OpenSubtitles, https://opus.nlpl.eu/OpenSubtitles2018.php) and from Hebrew
+Wikipedia (https://he.wikipedia.org, CC BY-SA 4.0, by its contributors). The
+model files are adapted from those counts and are shared under CC BY-SA 4.0.
+
+License: https://creativecommons.org/licenses/by-sa/4.0/
+
 ## Cohere Transcribe
 
 Cohere's Cohere Transcribe models (`CohereLabs/cohere-transcribe-03-2026`,
