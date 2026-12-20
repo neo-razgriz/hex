@@ -45,3 +45,16 @@ Suggested order: D1, Q1, Q4 (small changes that affect what you see when testing
 ### Build
 
 - [ ] **Q14. `downloadSherpa` has no retry.** A network failure fails CI outright. Minor, since the CI is fork-only.
+
+## Questions for later
+
+Gathered while working through the findings. None of them blocked the work, each has a default that was used.
+
+1. **D1.** On a Hebrew layout (or a Hebrew phone) Automatic now starts in ivrit.ai, which cannot detect languages. English speech there is also written as Hebrew, so you switch the layout or pick English. Is that right, or do you want a per-dictation way to say "English this time" (for example the existing hold of space)?
+2. **D6.** Should Hebrew dictation sit behind Labs, as upstream will probably expect, or stay in the language list in the fork?
+3. **D5.** Should the Hebrew typing model (6.3 MB) and the sherpa library (22 MB) move to an on-demand download, to keep the base APK small?
+4. **D7.** The dlopen import in sherpa-onnx still blocks a Play listing. Do you want me to try building ONNX Runtime without it, or plan to drop the Fast model before listing? The library is 16 KB aligned already (checked), so only dlopen remains.
+5. **D4.** Slide space to switch layout removes the cursor slide on space. OK, or should the cursor slide return when the layout slide is not at the ends of the bar?
+6. **D8.** Merge Emoji on Enter and Hide the emoji key into one choice (Key, On Enter, Off)?
+7. **3b.** The Graphite key color is a guess at SwiftKey's grey. A screenshot of the keyboard you want to match would let me tune it.
+8. **11.** The reopened word offers completions only. Do you also want typo corrections there? That needs a new way to read the typed letters without taps.
