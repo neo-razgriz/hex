@@ -21,7 +21,8 @@ class HebrewDictationTest {
         assertEquals("he", DictationLanguage.Hebrew.code)
         assertEquals("עברית", DictationLanguage.Hebrew.label)
         assertEquals(Spoken.Hebrew, DictationLanguage.Hebrew.layout)
-        assertEquals("עברית", swipeUnreadableIn(null, DictationLanguage.Hebrew))
+        // Hebrew has a typing model now, so swipes read it.
+        assertNull(swipeUnreadableIn(null, DictationLanguage.Hebrew))
     }
 
     @Test fun automaticPicksHebrewOnAHebrewPhone() {
