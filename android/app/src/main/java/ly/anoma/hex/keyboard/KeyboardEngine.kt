@@ -1165,8 +1165,14 @@ internal class KeyboardEngine(
         if (value.length == 1 && !value[0].isLetter()) teachEnd(text) else adaptive?.forget()
         if (mark) learnKept(b)
         resetTyping()
-        val ok = commitToTarget(value)
-        showPredictions(if (w != null && ok) advanceBefore(text, 0, value) else null)
+        // Labs › Keyboard › Space after punctuation, for a word typed as it is: "here" then "," gives "here, ", and the
+        // space typed next is swallowed as one after a pick is.
+        val keepSpace = mark && feedback.marksKeepSpace && value.length == 1 && SpaceRules.movesPickedSpace(value[0], exactField) &&
+            pad == null && text.lastOrNull()?.let { it.isLetterOrDigit() } == true
+        val typed = if (keepSpace) "$value " else value
+        val ok = commitToTarget(typed)
+        if (ok && keepSpace) pickedAnchor = advanceBefore(text, 0, typed)
+        showPredictions(if (w != null && ok) advanceBefore(text, 0, typed) else null)
         inputDone()
     }
     fun delete() {

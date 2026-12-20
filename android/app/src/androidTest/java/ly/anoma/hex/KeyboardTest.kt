@@ -2,7 +2,6 @@ package ly.anoma.hex
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
-import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.Until
 import ly.anoma.hex.Emulator.device
 import ly.anoma.hex.Emulator.string
@@ -60,7 +59,9 @@ class KeyboardTest {
         Emulator.start("slideLayout" to true, "layout" to "en", "hebrewLayout" to true)
         Emulator.openEditor()
         val before = Emulator.spaceLabel()
-        Emulator.key(string(R.string.keyboard_space))!!.swipe(Direction.RIGHT, 0.35f, 800)
+        // By coordinates: the bar's label changes during the slide, which makes a found view stale.
+        val bar = Emulator.key(string(R.string.keyboard_space))!!.visibleBounds
+        device.swipe(bar.centerX(), bar.centerY(), bar.centerX() + bar.width() / 3, bar.centerY(), 20)
         device.waitForIdle()
         assertNotEquals("the layout did not change", "en", typing().getString("layout", null))
         assertNotEquals("the space bar still names $before", before, Emulator.spaceLabel())

@@ -173,6 +173,8 @@ internal class StripView(context: Context, private val ime: HexKeyboard, private
             }
             slotViews[i].apply {
                 isFocusable = true
+                // Picking a suggestion is quiet: no tick, no click (the keys alone tick).
+                isHapticFeedbackEnabled = false; isSoundEffectsEnabled = false
                 setOnClickListener { host.flushRollover(); offered[i]?.let(ime.engine::pickSuggestion) }
                 addView(words[i], LayoutParams(LayoutParams.WRAP_CONTENT, dp(30), Gravity.CENTER))
             }

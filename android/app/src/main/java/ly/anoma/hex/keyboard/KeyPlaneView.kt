@@ -14,6 +14,7 @@ import android.text.style.ForegroundColorSpan
 import android.text.style.MetricAffectingSpan
 import android.text.style.RelativeSizeSpan
 import android.view.ContextThemeWrapper
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -271,14 +272,15 @@ internal class KeyPlaneView(context: Context, private val ime: HexKeyboard, priv
         var spacePointer = MotionEvent.INVALID_POINTER_ID
         fun finishSpace(v: View) {
             removeCallbacks(holdSpace)
+            resetCarousel()
             val pressed = v.isPressed
             // Labs › Keyboard › Slide space to switch layout: a long enough slide switches as it lifts and types no space.
             if (pressed && !searching && !talkingSpace && ime.feedback.slideLayout && !spaceGesture.held &&
-                kotlin.math.abs(spaceDx) >= maxOf(LAYOUT_SLIDE * density, slop * 1.5f)) {
+                kotlin.math.abs(spaceDx) >= slideReach() / 2f) {
                 v.isPressed = false
                 ime.switchLayout(if (spaceDx > 0) 1 else -1)
+                // A slide is a hold: lifting it makes no tick.
                 refreshSpace(); post { refreshSpace() }
-                tap(context, ime.feedback.haptics, Tap.Press, ime.feedback.vibrationPercent)
                 return
             }
             val slid = cursorSlide != null || spaceGesture.held
@@ -316,9 +318,8 @@ internal class KeyPlaneView(context: Context, private val ime: HexKeyboard, priv
                         spaceDx = e.getX(idx) - spaceDownX
                         // Labs › Keyboard › Slide space to switch layout: the slide is for the layout, not the cursor.
                         if (ime.feedback.slideLayout && !searching && !spaceGesture.held) {
-                            // Past the distance that switches, the bar already names the layout the lift will switch to.
-                            val far = kotlin.math.abs(spaceDx) >= maxOf(LAYOUT_SLIDE * density, slop * 1.5f)
-                            spaceKey.label?.text = (if (far) slideTarget(spaceDx) else null)?.let { "\u2039  ${it.label}  \u203A" } ?: restingSpaceLabel
+                            // The names scroll with the finger as SwiftKey's do: the next one slides in as the language leaves.
+                            slideCarousel(spaceDx)
                             return@setOnTouchListener true
                         }
                         // After a hold the trackpad starts at the first whole character, not on a drift under one.
@@ -342,7 +343,7 @@ internal class KeyPlaneView(context: Context, private val ime: HexKeyboard, priv
                 }
                 MotionEvent.ACTION_CANCEL -> {
                     spacePointer = MotionEvent.INVALID_POINTER_ID
-                    roll.up(v); removeCallbacks(holdSpace); v.isPressed = false; cursorSlide = null
+                    roll.up(v); removeCallbacks(holdSpace); v.isPressed = false; cursorSlide = null; resetCarousel()
                     if (talkingSpace) {
                         // As the Hex key's: the keyboard going away under the finger finishes, a cancel with it up discards.
                         talkingSpace = false
@@ -1327,6 +1328,37 @@ internal class KeyPlaneView(context: Context, private val ime: HexKeyboard, priv
         feedback.clear()
     }
     private var restingSpaceLabel = ""
+    private var slideLabel: TextView? = null
+    /** The slide that switches: a slide of this many pixels shows the new name as much as the old one. */
+    private fun slideReach() = maxOf(LAYOUT_SLIDE * density, slop * 1.5f) * 2f
+    /** SwiftKey's scrolling names on the space bar: the language leaves with the finger and the next one comes in behind it. */
+    private fun slideCarousel(dx: Float) {
+        val label = spaceKey.label ?: return
+        val target = slideTarget(dx)
+        val reach = slideReach()
+        if (target == null || kotlin.math.abs(dx) < slop) { resetCarousel(); return }
+        val incoming = slideLabel ?: TextView(context).apply {
+            gravity = Gravity.CENTER; includeFontPadding = false; maxLines = 1
+            spaceKey.face.addView(this, FrameLayout.LayoutParams(-1, -1))
+        }.also { slideLabel = it }
+        val shift = dx.coerceIn(-reach, reach)
+        val seen = kotlin.math.abs(shift) / reach
+        incoming.typeface = label.typeface
+        incoming.setTextSize(TypedValue.COMPLEX_UNIT_PX, label.textSize)
+        incoming.setTextColor(label.currentTextColor)
+        incoming.text = target.label
+        incoming.visibility = VISIBLE
+        incoming.translationX = shift - Math.signum(shift) * reach
+        incoming.alpha = seen
+        label.text = restingName
+        label.translationX = shift
+        label.alpha = 1f - seen
+    }
+    private fun resetCarousel() {
+        slideLabel?.visibility = GONE
+        spaceKey.label?.let { it.translationX = 0f; it.alpha = 1f; it.text = restingSpaceLabel }
+    }
+    private var restingName = ""
     /** The layout a slide of [dx] pixels would switch to, or null when there is none. */
     private fun slideTarget(dx: Float): Spoken? {
         val all = ime.switchableLayouts()
@@ -1343,6 +1375,7 @@ internal class KeyPlaneView(context: Context, private val ime: HexKeyboard, priv
         spaceKey.longClickLabel = if (ime.feedback.holdSpace.hold == HoldSpace.Hold.Dictation)
             context.getString(R.string.keyboard_space_dictate_action) else context.getString(R.string.keyboard_space_language_action, label)
         // Slide space to switch layout: arrows say a slide changes the language, and the name follows the slide ([slideTarget]).
+        restingName = label
         restingSpaceLabel = if (ime.feedback.slideLayout && ime.switchableLayouts().size >= 2) "\u2039  $label  \u203A" else label
         spaceKey.label?.text = restingSpaceLabel
         spaceKey.labelSize = if (next.translate) 12f else 14f
