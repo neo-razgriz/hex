@@ -63,7 +63,7 @@ import ly.anoma.hex.words.WordsStore
 private enum class Page(val title: Int) {
     Home(R.string.app_name), Dictation(R.string.settings_dictation), Keyboard(R.string.settings_keyboard), Privacy(R.string.settings_privacy),
     Labs(R.string.settings_labs),
-    Language(R.string.settings_dictation_language), Layout(R.string.settings_keyboard_layout), Height(R.string.settings_keyboard_height),
+    Language(R.string.settings_dictation_language), Shown(R.string.languages_shown), Layout(R.string.settings_keyboard_layout), Height(R.string.settings_keyboard_height),
     Styles(R.string.settings_style),
     Policy(R.string.settings_privacy_policy), Licences(R.string.settings_licences), Licence(R.string.settings_licences),
     Feedback(R.string.feedback_send_feedback), Diagnostics(R.string.diagnostics),
@@ -71,7 +71,7 @@ private enum class Page(val title: Int) {
     HoldDelays(R.string.hold_delay), Holds(R.string.hold_space), Sounds(R.string.dictation_sound);
     val parent get() = when (this) {
         Diagnostics, KeyColors, HoldDelays, Holds, Sounds -> Labs
-        Language, Styles, Replacements, WordsFile -> Dictation
+        Language, Shown, Styles, Replacements, WordsFile -> Dictation
         Layout, Height -> Keyboard
         Policy, Licences -> Privacy
         Licence -> Licences
@@ -161,6 +161,7 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
     val automaticChoices = remember(revision, LocalConfiguration.current) { speech.automaticCandidates }
     val listenForLanguage = remember(revision) { speech.listenForLanguage }
     val selectedLanguage = remember(revision) { speech.language }
+    val hidden = remember(revision) { speech.hiddenLanguages }
     val listening = selectedLanguage == null && automaticChoices.size > 1
     val languageList = automaticChoices.joinToString(stringResource(R.string.language_list_separator)) { it.label }
     val selectedLayout = remember(revision) { typing.layout?.takeIf { Spoken.enabled(it, typing.arabicLayout, typing.hebrewLayout) } }
@@ -412,6 +413,8 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                             Rule(); Entry(stringResource(R.string.settings_dictation_language),
                                 if (selectedLanguage == null) languageList else null,
                                 selectedLanguage?.label ?: stringResource(R.string.settings_automatic), { open(Page.Language) })
+                            Rule(); Entry(stringResource(R.string.languages_shown), stringResource(R.string.languages_shown_detail),
+                                action = { open(Page.Shown) })
                         }
                         Card {
                             // Whisper translates only into English, and Hex offers it only for Spanish: say which pair, and when
@@ -932,12 +935,24 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                             Entry(stringResource(it.label), value = if (it == style) "✓" else "", action = { speech.style = it; open(Page.Dictation) })
                         }
                     }
+                    // Dictation › Languages shown: a checked language is listed in the language and layout pickers.
+                    Page.Shown -> Card {
+                        DictationLanguage.entries.forEachIndexed { i, language ->
+                            if (i != 0) Rule()
+                            val shown = language.code !in hidden
+                            // The language in use can't be unchecked: it would vanish from the list that shows it is chosen.
+                            val inUse = language == selectedLanguage || language.layout != null && language.layout == selectedLayout
+                            val toggle: () -> Unit = { if (!inUse) speech.hiddenLanguages = if (shown) hidden + language.code else hidden - language.code }
+                            Entry(language.label, if (inUse) stringResource(R.string.languages_shown_in_use) else null,
+                                if (shown) "☑" else "☐", toggle)
+                        }
+                    }
                     Page.Language, Page.Layout -> Card {
                         val layout = page == Page.Layout
                         // Layouts and dictation languages are separate lists that happen to match today.
                         val choices: List<Triple<String?, Boolean, () -> Unit>> =
-                            if (layout) (listOf(null) + Spoken.available(arabicLayout, hebrewLayout)).map { Triple(it?.label, it == selectedLayout, { typing.layout = it }) }
-                            else (listOf(null) + DictationLanguage.entries).map { Triple(it?.label, it == selectedLanguage, { speech.language = it }) }
+                            if (layout) (listOf(null) + Spoken.shown(Spoken.available(arabicLayout, hebrewLayout), hidden, selectedLayout)).map { Triple(it?.label, it == selectedLayout, { typing.layout = it }) }
+                            else (listOf(null) + DictationLanguage.shown(hidden, selectedLanguage)).map { Triple(it?.label, it == selectedLanguage, { speech.language = it }) }
                         choices.forEachIndexed { i, (label, chosen, pick) ->
                             if (i != 0) Rule()
                             // Automatic dictates in one language it picks, never the one spoken: its entry says which, now.

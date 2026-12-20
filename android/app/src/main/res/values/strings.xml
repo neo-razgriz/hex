@@ -89,6 +89,9 @@
     <string name="style_verbatim">Verbatim</string>
     <string name="settings_automatic">Automatic</string>
     <string name="settings_dictation_language">Dictation language</string>
+    <string name="languages_shown">Languages shown</string>
+    <string name="languages_shown_detail">Choose which languages appear in the language lists and when sliding the space bar</string>
+    <string name="languages_shown_in_use">In use, so it stays shown</string>
     <string name="dictation_language_automatic_detail">Follows the keyboard layout, else the phone’s language</string>
     <!-- Between language names in a list, each in its own language: "English, Español". -->
     <string name="language_list_separator">", "</string>

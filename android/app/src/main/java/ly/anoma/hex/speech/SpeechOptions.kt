@@ -34,6 +34,9 @@ internal enum class Spoken(val code: String, val label: String, val hasModel: Bo
             "he", "iw" -> Hebrew
             else -> entries.firstOrNull { it.code == code }
         }
+        /** [layouts] without the ones hidden in Dictation › Languages shown, except [keep] (the one in use stays listed). */
+        fun shown(layouts: List<Spoken>, hidden: Set<String>, keep: Spoken? = null): List<Spoken> =
+            layouts.filter { it.code !in hidden || it == keep }
         /** The layouts Keyboard › Keyboard layout offers: the Arabic one only while Labs › Keyboard › Arabic
          * layout is on, so the lab off hides it exactly as a shipped build does. */
         fun available(arabicLayout: Boolean = false, hebrewLayout: Boolean = false): List<Spoken> =
@@ -87,6 +90,10 @@ internal enum class DictationLanguage(val code: String, val label: String, val l
         const val RECENT_LIMIT = 3
         /** The Language page's order with the lab on: [recent] (newest first), then every other language in its usual order. */
         fun recentFirst(recent: List<DictationLanguage>): List<DictationLanguage> = (recent + entries).distinct()
+        /** The dictation languages Dictation › Languages shown leaves in the lists: every one but the [hidden] codes, and
+         * [keep], the language in use, which stays listed. */
+        fun shown(hidden: Set<String>, keep: DictationLanguage? = null, from: List<DictationLanguage> = entries): List<DictationLanguage> =
+            from.filter { it.code !in hidden || it == keep }
         /** [recent] once [picked] was chosen by hand: it moves to the front, kept once, at most [RECENT_LIMIT]. */
         fun recorded(recent: List<DictationLanguage>, picked: DictationLanguage): List<DictationLanguage> =
             (listOf(picked) + recent).distinct().take(RECENT_LIMIT)
@@ -206,6 +213,11 @@ internal class SpeechPreferences(private val context: Context) {
         get() = prefs.getString("recentLanguages", null)?.split(',').orEmpty()
             .mapNotNull { DictationLanguage.matching(it) }.distinct().take(DictationLanguage.RECENT_LIMIT)
         set(value) { prefs.edit().putString("recentLanguages", value.joinToString(",") { it.code }).apply() }
+    /** Dictation › Languages shown: the language codes the person unchecked. They leave the language and layout lists and
+     * the slide through layouts, never the one in use. Empty (every language shown) until something is unchecked. */
+    var hiddenLanguages: Set<String>
+        get() = prefs.getStringSet("hiddenLanguages", null).orEmpty()
+        set(value) { prefs.edit().putStringSet("hiddenLanguages", value).apply() }
     // Keyboard › Keyboard layout when chosen there (null while the layout follows dictation).
     private val typing = context.getSharedPreferences("typing", Context.MODE_PRIVATE)
     private fun phoneLanguages() = systemLocales(context).map { it.language }

@@ -135,7 +135,7 @@ class HexKeyboard : InputMethodService() {
      * those of the phone's languages (Hex's Labs layouts only while their switches are on), or every layout when the phone
      * has fewer than two. */
     internal fun switchableLayouts(): List<Spoken> {
-        val enabled = Spoken.available(feedback.arabicLayout, feedback.hebrewLayout)
+        val enabled = Spoken.shown(Spoken.available(feedback.arabicLayout, feedback.hebrewLayout), preferences.hiddenLanguages, layoutLanguage)
         val phone = ly.anoma.hex.speech.systemLocales(this).mapNotNull { Spoken.matching(it.language) }.filter { it in enabled }
         val mine = (listOf(layoutLanguage) + phone).distinct()
         return if (mine.size >= 2) mine else enabled
