@@ -22,7 +22,7 @@ internal enum class Spoken(val code: String, val label: String, val hasModel: Bo
     Arabic("ar", "العربية", hasModel = false, labs = true),
     // Labs › Keyboard › Hebrew layout: the standard Israeli (SI 1452) letters on the QWERTY places. Hebrew writes without
     // capitals, so shift types the same letters. Its digits are 0 to 9, so only the letters differ.
-    Hebrew("he", "עברית", hasModel = false, labs = true);
+    Hebrew("he", "עברית", labs = true);
 
     // Whisper calls Bokmål "no"; the keyboard and its model use BCP 47 "nb".
     val layoutCode get() = if (this == Norwegian) "nb" else code

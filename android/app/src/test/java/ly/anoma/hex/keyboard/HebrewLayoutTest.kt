@@ -24,9 +24,10 @@ class HebrewLayoutTest {
         assertEquals(Spoken.Hebrew, Spoken.matching("he"))
         // Android still reports Hebrew as "iw".
         assertEquals(Spoken.Hebrew, Spoken.matching("iw"))
-        assertFalse(Spoken.Hebrew.hasModel)
-        assertNull(typingLayout(Spoken.Hebrew, DictationLanguage.English))
-        assertNull(typingLayout(null, DictationLanguage.Hebrew))
+        // Hebrew has a typing model (Wikipedia and OpenSubtitles words, benchmark/typing/build-hebrew-model.py).
+        assertTrue(Spoken.Hebrew.hasModel)
+        assertEquals(Spoken.Hebrew, typingLayout(Spoken.Hebrew, DictationLanguage.English))
+        assertEquals(Spoken.Hebrew, typingLayout(null, DictationLanguage.Hebrew))
     }
 
     @Test fun eachLabLayoutFollowsItsOwnSwitch() {
