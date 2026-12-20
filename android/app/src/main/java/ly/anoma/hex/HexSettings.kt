@@ -614,7 +614,7 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                                             value = stringResource(R.string.model_try_again), action = { hebrewStore.download(context) })
                                         ModelStore.State.Ready -> Entry(stringResource(R.string.fast_english_ready, hebrewSize),
                                             value = stringResource(R.string.fast_english_delete),
-                                            action = { hebrewStore.delete(context); speech.hebrewModel = false })
+                                            action = { hebrewStore.delete(context) })
                                     }
                                 }
                                 Rule()

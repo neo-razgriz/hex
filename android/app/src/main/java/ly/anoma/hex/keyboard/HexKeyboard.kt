@@ -301,7 +301,14 @@ class HexKeyboard : InputMethodService() {
         matchNavigationBar()
         // A keyboard attached or folded away, or Android's "Show on-screen keyboard" changed: the strip or the keys.
         if (view != null && compactShown != hardwareStrip()) rebuildView()
+        // High contrast has a set of colours for each of the phone's light and dark: the keys draw the other when it changes.
+        val night = newConfig.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        if (night != lastNight) {
+            lastNight = night
+            if (view != null && feedback.drawnKeyColor.nightKeys != null) rebuildView()
+        }
     }
+    private var lastNight = -1
 
     /** The strip and the keys swapped while the same field stays open ([KeyboardView] built again at once). */
     private fun rebuildView() {

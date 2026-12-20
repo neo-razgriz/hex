@@ -6,6 +6,11 @@
 # ships, build it without one or drop the Fast model.
 set(PREBUILT_ONNX FALSE)
 if(LIB MATCHES "libsherpa-onnx-jni\\.so$")
+    # The exemption is for this one build of the library (arm64-v8a, sherpa-onnx v1.12.9), not for any file with its name.
+    file(SHA256 "${LIB}" lib_sha256)
+    if(NOT lib_sha256 STREQUAL "7bcd61d4f4acf2df34e8ea3e42ca49c20e0eb2297af5ed1a6d196d639419f476")
+        message(FATAL_ERROR "${LIB} is not the sherpa-onnx library the import check was written for (${lib_sha256})")
+    endif()
     set(PREBUILT_ONNX TRUE)
 endif()
 execute_process(COMMAND "${NM}" -D --undefined-only "${LIB}" OUTPUT_VARIABLE imports COMMAND_ERROR_IS_FATAL ANY)
