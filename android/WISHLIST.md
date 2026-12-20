@@ -9,7 +9,7 @@ The review of these changes is in [REVIEW.md](REVIEW.md). The Review column name
 | 1 | Remove the emoji key, show it as a hint above Enter | Built, Labs > Keyboard > Emoji on Enter | D8, Q12 |
 | 2 | Switch languages by sliding the space key | Built, Labs > Keyboard > Slide space to switch layout | D1, D4, Q12 |
 | 3 | High contrast theme | Built, Labs > Key colors > High contrast | Q5 |
-| 3b | SwiftKey's flat dark look: black keys that look better than High contrast's harsh black and white | Wishlisted, not started |  |
+| 3b | SwiftKey's flat dark look: black keys that look better than High contrast's harsh black and white | Started: a Graphite key color (soft dark grey, flat) is in Key colors. The greys are a guess, so compare it with a SwiftKey screenshot, then tune |  |
 | 3c | Option to hide the emoji key (no replacement) | Built, Labs > Keyboard > Hide the emoji key | D8 |
 | 4 | Haptics for long press and for release | Long press: already exists as Labs > Click when a hold opens. Release: built, Labs > Tick on every release | Q10, Q12 |
 | 5 | Word suggestions are poor (the left slot is always the typed word in quotes) | Withdrawn: English autocomplete is fine. Only Hebrew (6) lacks suggestions |  |

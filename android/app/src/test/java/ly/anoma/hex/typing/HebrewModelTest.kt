@@ -1,5 +1,6 @@
 package ly.anoma.hex.typing
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -20,5 +21,17 @@ class HebrewModelTest {
     @Test fun completesAndPredicts() {
         assertTrue(model.completions("של", false, model.context("")).isNotEmpty())
         assertTrue(model.nextWords(model.context("אני"), false).isNotEmpty())
+    }
+
+    @Test fun aReopenedWordOffersItselfAndItsCompletionsAndNothingElse() {
+        val word = TypingWord(SpatialDecoder(model), spatial = true)
+        word.reopen("של", "")
+        val strip = word.strip(autocorrect = true)
+        // The typed word stays first and is never replaced by a fix: space keeps what was typed.
+        assertEquals(Suggestion("של", Suggestion.Kind.Typed), strip.first())
+        assertTrue(strip.size > 1)
+        assertTrue(strip.drop(1).all { it.kind == Suggestion.Kind.Word && it.text.startsWith("של") && it.text != "של" })
+        word.reset()
+        assertTrue(word.strip().isEmpty())
     }
 }

@@ -359,6 +359,7 @@
     <string name="key_color">Color</string>
     <string name="key_color_black">Black</string>
     <string name="key_color_contrast">High contrast</string>
+    <string name="key_color_graphite">Graphite</string>
     <string name="key_color_white">White</string>
     <string name="key_color_navy">Navy</string>
     <string name="key_color_forest">Forest</string>

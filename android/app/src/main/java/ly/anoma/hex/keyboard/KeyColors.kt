@@ -15,6 +15,11 @@ internal enum class KeyColor(val key: String, val label: Int, val keys: KeyColor
     Black("black", R.string.key_color_black, KeyColorSet(keyFill = 0x000000, keyPressedFill = 0x2C2C2E,
         functionHeldFill = 0x48484A, bubbleFill = 0x1C1C1E, accentSelectFill = 0x3A3A3C, actionFill = 0x007AFF,
         actionPressedFill = 0x0062CC)),
+    /** Soft dark grey keys with white labels, flat and quieter than Black's, closer to SwiftKey's dark look. A first guess at its
+     * greys, to be set against a screenshot. */
+    Graphite("graphite", R.string.key_color_graphite, KeyColorSet(keyFill = 0x2B2D31, keyPressedFill = 0x45484E,
+        functionHeldFill = 0x5A5D63, bubbleFill = 0x35373C, accentSelectFill = 0x45484E, actionFill = 0x1A73E8,
+        actionPressedFill = 0x1557B0)),
     /** White keys with black labels: the light keys, kept in dark mode too. */
     White("white", R.string.key_color_white, KeyColorSet(darkLabels = true, keyFill = 0xFFFFFF, keyPressedFill = 0xD8DCE4,
         functionHeldFill = 0xC5C5C9, bubbleFill = 0xFFFFFF, accentSelectFill = 0xE3E3E6, actionFill = 0x007AFF,

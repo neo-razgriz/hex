@@ -899,6 +899,20 @@ internal class KeyboardEngine(
         }
     }
 
+    /** [b], the text before the cursor before a delete, ended in one space after a word: with that space gone, the word is the
+     * one being typed again. Returns whether it was reopened. Not in a secure field, a selection, symbols or a handle, path or number. */
+    private fun reopenWord(w: TypingWord, b: String): Boolean {
+        if (secure || symbols || hasSelection() || !correctingField || w.standIn) return false
+        if (!b.endsWith(" ") || b.endsWith("  ")) return false
+        val left = b.dropLast(1)
+        val token = TypingWord.currentToken(left) ?: return false
+        if (token.isEmpty() || !token.last().isLetter() || token.length > TypingWord.MAX_LENGTH) return false
+        prefix = left.dropLast(token.length).takeLast(40)
+        w.reopen(token, prefix)
+        showSuggestions(w)
+        return true
+    }
+
     private fun sameSpelling(a: String, b: String) = a.replace('\u2019', '\'') == b.replace('\u2019', '\'')
 
     /** Labs › Keyboard › Learn new words: the word an undone autocorrection put back ends unchanged here, [b] the text
@@ -1160,6 +1174,8 @@ internal class KeyboardEngine(
             }
             if (!track) resetTyping()
         }
+        // Backspacing over the space after a word reopens it: the strip offers its completions, and a pick replaces it.
+        if (!track && w != null && reopenWord(w, b)) return
         if (w != null && w.token.isNotEmpty()) showSuggestions(w) else showStrip(emptyList())
     }
     /** Text went in through the editor's own paste (the strip's Paste tool): the word in progress is not

@@ -50,6 +50,8 @@ internal class TypingWord(val decoder: SpatialDecoder, val spatial: Boolean) {
         private set
     private var previous = -1
     private var literalOnly = false
+    /** A word backspaced into from the space after it: there are no taps to read, so the strip offers its completions only. */
+    private var reopened = false
     private val taps = ArrayList<SpatialDecoder.Tap>()
     // The same taps read on the drawn keys. Labs › Keyboard › Adaptive touch reads [taps] on your own centres once it
     // has them ([personalized]); these decide which of its corrections space may make, and every join.
@@ -114,7 +116,7 @@ internal class TypingWord(val decoder: SpatialDecoder, val spatial: Boolean) {
     /** Starts a word after `before`. The word a space just finished stays revisable only when
      * `before` is still the text it left; an empty `before` keeps it for the next call. */
     fun reset(before: String = "") {
-        token = ""; taps.clear(); drawn.clear(); points.clear(); loosening.clear(); speeds.clear(); personalized = false; decision = null; literalOnly = false
+        token = ""; taps.clear(); drawn.clear(); points.clear(); loosening.clear(); speeds.clear(); personalized = false; decision = null; literalOnly = false; reopened = false
         physical = false; physicalFix = null
         this.before = before
         previousText = previousWord(before).takeIf { it.isNotEmpty() }
@@ -126,6 +128,9 @@ internal class TypingWord(val decoder: SpatialDecoder, val spatial: Boolean) {
         pending = null
     }
     fun restored(text: String, before: String) { reset(before); explicit(text) } // No taps: space keeps the undone spelling.
+    /** [text] is the word just before the cursor, reached by deleting the space after it: its letters stay as typed (no autocorrect
+     * on space, as for [restored]), and the strip offers the word and its completions ([strip]). */
+    fun reopen(text: String, before: String) { restored(text, before); reopened = true }
     /** Up to three words for the strip between words (iOS #2125): at a sentence's start three common
      * first words, after a comma or other mid-sentence mark words that start a clause, after a word
      * the likeliest next words from the word pairs with the language's commonest words filling the
@@ -236,6 +241,8 @@ internal class TypingWord(val decoder: SpatialDecoder, val spatial: Boolean) {
     fun strip(autocorrect: Boolean = true, nearWords: Boolean = autocorrect): List<Suggestion> {
         if (token.length !in 1..MAX_LENGTH) return emptyList()
         val typed = Suggestion(token, Suggestion.Kind.Typed)
+        if (reopened && !standIn) return listOf(typed) + suggestions().filter { !it.equals(token, ignoreCase = true) }
+            .map { Suggestion(it, Suggestion.Kind.Word) }.take(2)
         // Your shortcut: what you typed and its phrase, which space puts in whatever autocorrect does.
         decoder.personal?.shortcut(lookup(token))?.let { return listOf(typed, Suggestion(it, Suggestion.Kind.Fix)) }
         val fix = if (autocorrect && !standIn) replacement() else null
