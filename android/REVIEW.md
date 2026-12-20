@@ -1,0 +1,47 @@
+# Review of the fork's Android changes
+
+A design and product review and a quality review of everything on `claude/beautiful-johnson-ib1iyr` over upstream `dev`, written at commit `41e1a9c`. Fork-only conveniences, such as the Labs defaults, are not reviewed.
+
+This file goes with [WISHLIST.md](WISHLIST.md). Each finding has an ID (D for design, Q for quality). A wishlist row that a finding touches names the ID, and each finding names its wishlist row. Tick the box and add the commit when a finding is fixed. If a finding is dropped, say why.
+
+Suggested order: D1, Q1, Q4 (small changes that affect what you see when testing on the phone), then D2 with wishlist 9, then the rest.
+
+## Design and product
+
+- [ ] **D1. Automatic dictation skips the ivrit.ai models on a Hebrew and English phone.** Hebrew goes to ivrit.ai only when it is the only language a dictation may be in (`SpeechOptions.ivrit` needs `languages == [Hebrew]`). Labs > Automatic listens for the language is on by default and makes the choices [Hebrew, English], so Hebrew on Automatic goes to stock Whisper small. Sliding to the Hebrew layout does not help. Only picking Hebrew by hand reaches the Zipformer or ivrit.ai's Whisper. Fix options: when detection picks "he", decode again with ivrit.ai, or treat a pinned Hebrew layout as Hebrew only. Wishlist: 2, 9.
+- [ ] **D2. Deleting the Whisper download turns off the Fast model.** The Delete action on the Whisper row sets `hebrewModel = false`, which hides the Fast model rows. The Zipformer does not need Whisper, but the settings nest it under Whisper, and the 574 MB download row always shows. Fix: give the Fast model its own toggle now, and a proper home on the Models page later. Wishlist: 9.
+- [ ] **D3. The Zipformer waits for the end of the recording.** It is a streaming model, but `Zipformer.decode` takes the whole recording when you stop and adds a 1 s silent tail. Feeding it audio while you speak would bring the wait after you stop close to zero. This is the next speed gain worth having. Wishlist: none yet (Hebrew dictation speed, under Other saved work).
+- [ ] **D4. Slide space to switch layout has costs.** It turns off the space bar cursor slide (only hold, then slide, still moves the cursor). A slide shorter than 56 dp types a space. On a phone with one system language it cycles every layout, about 20. Each switch pins the layout, which also changes Automatic's dictation language, and the setting does not say so. Wishlist: 2, 10 (the language checkboxes fix the cycle length).
+- [ ] **D5. Everyone pays the APK size for a Labs feature.** `libsherpa-onnx-jni.so` (ONNX Runtime linked in) ships in every build. `he.hextm` and `he.valid` add about 6.3 MB, stored uncompressed (`noCompress`). Fix options: download the Hebrew typing model on demand like the speech models, or at least compress `.valid`. Wishlist: 6, Zipformer section.
+- [ ] **D6. Hebrew dictation is not behind Labs.** `DictationLanguage.Hebrew` has no Labs gate, so every user sees Hebrew in the dictation list, and phones set to Hebrew now dictate Hebrew on Automatic with Whisper small. Arabic, the precedent, only added a layout. Upstream would expect a gate. Wishlist: 10.
+- [ ] **D7. Play Store blockers.** The `dlopen` exemption must go before the Fast model can ship. Also unchecked: 16 KB page alignment of sherpa's `.so`, which Google Play needs for new apps. Wishlist: Zipformer section.
+- [ ] **D8. Labs is crowded, and the emoji options overlap.** This work adds 5 keyboard toggles and up to 5 dictation rows. Hide the emoji key does nothing while Emoji on Enter is on. Make them one choice for the emoji key: Key, On Enter or Off. Wishlist: 1, 3c, 8.
+- [ ] **D9. Copy.** `hebrew_layout_detail` and the KDoc on `hebrewLayout` still say Hebrew has no typing model. The Fast model's download row reuses the `fast_english_*` strings, so check they read right for Hebrew. New strings are in English only, and the 8 other locales fall back to it. Wishlist: 6.
+
+## Quality
+
+### Bugs and risks
+
+- [ ] **Q1. `Zipformer.state` makes a new flow on every read.** It is `val state get() = combine(...)`, and `HexSettings` calls `collectAsState` on it, so each recomposition restarts the collection. Fix: build it once (`stateIn`) or `remember` it. Wishlist: 9.
+- [ ] **Q2. A Zipformer failure loads 574 MB in the middle of a dictation.** If `Zipformer.decode` throws, `decodeStandard` calls `loadHebrew`, which reads and hashes the big file and frees the loaded Whisper model. A short failed dictation can take tens of seconds. Fix: fall back to the Whisper model already loaded.
+- [ ] **Q3. The Zipformer stays loaded alongside Whisper.** After a Hebrew dictation, a dictation in another language loads Whisper while the Zipformer stays in memory (about 100 MB) until the keep timer. `loadHebrew` frees Parakeet but not the Zipformer. Fix: free it there and wherever the standard model loads.
+- [ ] **Q4. An empty Zipformer result is accepted.** `decode(...)?.let { return it }` returns `""` for audio it could not read, so Whisper never gets a chance. Fix: fall back when the text is empty and the recording is longer than about 1 s.
+- [ ] **Q5. High contrast may not follow a theme change.** The dark or light set is read from `uiMode` when `KeyPaints` is built. Check that the keyboard view is rebuilt when the configuration changes. Wishlist: 3.
+- [ ] **Q6. The `check-imports` exemption matches by file name.** Any library named `libsherpa-onnx-jni.so` skips two rules. Pin its SHA-256 in the check as well. Wishlist: Zipformer section.
+
+### Code hygiene
+
+- [ ] **Q7. Misplaced comment.** In `SpeechOptions.kt`, the Full precision model comment sits above `hebrewFast`, not `hebrewFullPrecision`.
+- [ ] **Q8. Repeated layout filter.** `Spoken.enabled(it, feedback.arabicLayout, feedback.hebrewLayout)` appears 4 times in `HexKeyboard.kt`, plus Settings and `SpeechPreferences`. Add one helper. `SpeechPreferences.pinnedLayout` also reads the pref keys as raw strings instead of the `TypingPreferences` constants. Wishlist: 10.
+- [ ] **Q9. Copied download rows.** The two Hebrew download rows in `HexSettings.kt` nearly repeat each other and the English one. A `ModelDownloadRow(state, store)` composable cuts about 30 lines and is the base for the Models page. `HexSettings.kt` is now about 1,170 lines. Wishlist: 8, 9.
+- [ ] **Q10. Default parameters that should be required.** `KeyCap` and `KeyCaps` take `releaseTicks` as a trailing default, and `SpeechModel.prepare` and `decodeStandard` take three Boolean defaults. Pass `SpeechOptions` or make them required, so a wrong call does not compile. Wishlist: 4.
+- [ ] **Q11. Unused API.** `Zipformer.installed()` is never called.
+
+### Tests
+
+- [ ] **Q12. Missing tests.** The decode order (Zipformer, then ivrit.ai's Whisper, then standard). The `ivrit` gate with Automatic choosing among languages (a test would have caught D1). Slide space to switch layout, Emoji on Enter and Tick on every release. Wishlist: 1, 2, 4.
+- [ ] **Q13. Nothing has run on a phone.** Track phone checks in the wishlist's status column as each item is tried.
+
+### Build
+
+- [ ] **Q14. `downloadSherpa` has no retry.** A network failure fails CI outright. Minor, since the CI is fork-only.

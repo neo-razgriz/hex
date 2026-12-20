@@ -2,22 +2,23 @@
 
 Status as of the `claude/beautiful-johnson-ib1iyr` branch. "Built" means written and pushed, not yet tried on a phone.
 
-| # | Wish | Status |
-| --- | --- | --- |
-| 1 | Remove the emoji key, show it as a hint above Enter | Built, Labs > Keyboard > Emoji on Enter (off by default) |
-| 2 | Switch languages by sliding the space key | Built, Labs > Keyboard > Slide space to switch layout (off by default) |
-| 3 | High contrast theme | Built, Labs > Key colors > High contrast |
-| 3b | SwiftKey's flat dark look: black keys that look better than High contrast's harsh black and white | Wishlisted, not started |
-| 3c | Option to hide the emoji key (no replacement) | Built, Labs > Keyboard > Hide the emoji key |
-| 4 | Haptics for long press and for release | Long press: already exists as Labs > Click when a hold opens. Release: built, Labs > Tick on every release |
-| 5 | Word suggestions are poor (the left slot is always the typed word in quotes) | Withdrawn: English autocomplete is fine. Only Hebrew (6) lacks suggestions |
-| 6 | Hebrew word suggestions | Built: he.hextm (100,000 words, 425,000 word pairs, 3.6 MB) and he.valid (152,000 more words), from OpenSubtitles 2018 and Hebrew Wikipedia. It also turns on spatial autocorrect for Hebrew. Not yet tried on a phone. See below |
+The review of these changes is in [REVIEW.md](REVIEW.md). The Review column names its findings for each row (D for design, Q for quality). Work through them there and tick them off.
 
-| 7 | Fork defaults: the Labs I built start on (Hebrew layout, Hebrew dictation, Fast model, Emoji on Enter, Slide space, Tick on every release) | Built. Hide the emoji key stays off, because Emoji on Enter already removes the key. Say if you want other toggles on by default |
-| 8 | Sort the Labs options into proper categories (existing ones where they fit, new ones where not) | Wishlisted. HexSettings.kt is one 1,000 line screen, so this is a restructure of its Labs section |
-| 9 | Make the Models button at the bottom of Dictation useful: pick the model for each language, download and delete models | Wishlisted. Needs a Models page that lists Whisper small, Faster English (Parakeet), the Hebrew q5_0 and full precision files and the Zipformer, each with a download, delete and use for this language action. Today those rows are scattered through Labs |
-| 10 | Languages shown by checkbox: only the checked ones appear in the lists | Wishlisted. Needs a saved set of shown languages, a checkbox list in settings, and the keyboard's Language page, Keyboard layout and dictation language pickers filtered by it (always keeping the active one) |
-| 11 | Backspacing to the end of the previous word shows autocorrect suggestions for that word | Wishlisted after reading the code. `KeyboardEngine.delete()` resets the word once the space is gone, and `TypingWord.restored()` makes a literal-only word with no taps, which offers no fixes. A real fix needs a reopened word that suggests from the letters alone (near words and completions, not spatial reading of taps that no longer exist), then a test for it |
+| # | Wish | Status | Review |
+| --- | --- | --- | --- |
+| 1 | Remove the emoji key, show it as a hint above Enter | Built, Labs > Keyboard > Emoji on Enter | D8, Q12 |
+| 2 | Switch languages by sliding the space key | Built, Labs > Keyboard > Slide space to switch layout | D1, D4, Q12 |
+| 3 | High contrast theme | Built, Labs > Key colors > High contrast | Q5 |
+| 3b | SwiftKey's flat dark look: black keys that look better than High contrast's harsh black and white | Wishlisted, not started |  |
+| 3c | Option to hide the emoji key (no replacement) | Built, Labs > Keyboard > Hide the emoji key | D8 |
+| 4 | Haptics for long press and for release | Long press: already exists as Labs > Click when a hold opens. Release: built, Labs > Tick on every release | Q10, Q12 |
+| 5 | Word suggestions are poor (the left slot is always the typed word in quotes) | Withdrawn: English autocomplete is fine. Only Hebrew (6) lacks suggestions |  |
+| 6 | Hebrew word suggestions | Built: he.hextm (100,000 words, 425,000 word pairs, 3.6 MB) and he.valid (152,000 more words), from OpenSubtitles 2018 and Hebrew Wikipedia. It also turns on spatial autocorrect for Hebrew. Not yet tried on a phone. See below | D5, D9 |
+| 7 | Fork defaults: the Labs I built start on (Hebrew layout, Hebrew dictation, Fast model, Emoji on Enter, Slide space, Tick on every release) | Built. Hide the emoji key stays off, because Emoji on Enter already removes the key. Say if you want other toggles on by default |  |
+| 8 | Sort the Labs options into proper categories (existing ones where they fit, new ones where not) | Wishlisted. HexSettings.kt is one 1,000 line screen, so this is a restructure of its Labs section | D8, Q9 |
+| 9 | Make the Models button at the bottom of Dictation useful: pick the model for each language, download and delete models | Wishlisted. Needs a Models page that lists Whisper small, Faster English (Parakeet), the Hebrew q5_0 and full precision files and the Zipformer, each with a download, delete and use for this language action. Today those rows are scattered through Labs | D1, D2, Q1, Q9 |
+| 10 | Languages shown by checkbox: only the checked ones appear in the lists | Wishlisted. Needs a saved set of shown languages, a checkbox list in settings, and the keyboard's Language page, Keyboard layout and dictation language pickers filtered by it (always keeping the active one) | D4, D6, Q8 |
+| 11 | Backspacing to the end of the previous word shows autocorrect suggestions for that word | Wishlisted after reading the code. `KeyboardEngine.delete()` resets the word once the space is gone, and `TypingWord.restored()` makes a literal-only word with no taps, which offers no fixes. A real fix needs a reopened word that suggests from the letters alone (near words and completions, not spatial reading of taps that no longer exist), then a test for it |  |
 
 ## Notes on what was built
 
@@ -28,7 +29,7 @@ Status as of the `claude/beautiful-johnson-ib1iyr` branch. "Built" means written
 
 ## 5 and 6: suggestions
 
-The strip only offers your typed word in quotes because Hebrew has no typing model. A layout with no model (`hasModel = false`, as Russian, Arabic and now Hebrew) is read literally, and `TypingWord.strip()` returns just the typed word. English and the other shipped languages are not affected, so "word suggestions are crap" is the missing model, not a strip bug. Please say if English also feels wrong.
+Historical note, written before the Hebrew model was built (see the end of this file). The strip only offered your typed word in quotes because Hebrew had no typing model. A layout with no model (`hasModel = false`, as Russian, Arabic and now Hebrew) is read literally, and `TypingWord.strip()` returns just the typed word. English and the other shipped languages are not affected, so "word suggestions are crap" is the missing model, not a strip bug. Please say if English also feels wrong.
 
 What a Hebrew model needs:
 
@@ -44,13 +45,13 @@ A first useful step that needs no model: while there is no model, show completio
 ## Other saved work
 
 - **Analysis for issue 3036** (kept out of GitHub for now): the options for Hebrew dictation (Whisper small, ivrit.ai Whisper turbo through whisper.cpp, ivrit.ai zipformer through sherpa-onnx), with sizes, licences and risks, is saved as `android/ISSUE-3036-ANALYSIS.md`. Key facts: the ivrit.ai ggml is 1.6 GB fp16, the zipformer is about 72 MB int8 (CC-BY-4.0, WER close to ivrit.ai Whisper turbo on the authors' tests).
-- **Hebrew dictation speed.** The first measurement on a phone was 28 s and 40 s for one word with the 574 MB model at Whisper's full 30 s window. The window is now sized to the speech. Still unmeasured. Other costs: loading and hashing the model on each process start, and Hex's repeat guard re-decoding.
+- **Hebrew dictation speed** (review D1, D3). The first measurement on a phone was 28 s and 40 s for one word with the 574 MB model at Whisper's full 30 s window. The window is now sized to the speech. Still unmeasured. Other costs: loading and hashing the model on each process start, and Hex's repeat guard re-decoding.
 - **Quantized model.** `JoaoZaokk/ivrit-whisper-large-v3-turbo-ggml` q5_0, same SHA-256 as three other uploaders. Reproduced: whisper.cpp's quantizer (Hex's pinned commit) on ivrit.ai's fp16 file gives the same SHA-256. Not yet checked on Hebrew speech.
 - **CI.** `.github/workflows/android-debug.yml` builds the debug APK and runs the JVM tests on pushes to `claude/**`.
 
 ## Zipformer Fast model (proof of concept)
 
-Labs > Hebrew dictation > Fast model, off by default. It uses sherpa-onnx's prebuilt library, which imports dlopen, so `check-imports.cmake` exempts that one library from the dlopen and exports rules. Hex may not be listed on Google Play with this in the build. Before shipping, build sherpa-onnx and ONNX Runtime without dlopen or drop the option.
+Labs > Hebrew dictation > Fast model. Review: D2, D3, D7, Q2, Q3, Q4, Q6. It uses sherpa-onnx's prebuilt library, which imports dlopen, so `check-imports.cmake` exempts that one library from the dlopen and exports rules. Hex may not be listed on Google Play with this in the build. Before shipping, build sherpa-onnx and ONNX Runtime without dlopen or drop the option.
 
 ## Hebrew typing model (built)
 
