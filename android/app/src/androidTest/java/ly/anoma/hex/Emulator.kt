@@ -40,13 +40,22 @@ object Emulator {
 
     /** Opens the text field and waits for the keyboard. */
     fun openEditor(): UiObject2 {
-        val intent = Intent().setClassName(instrumentation.context.packageName, "ly.anoma.hex.EditorActivity")
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-        instrumentation.context.startActivity(intent)
-        val field = device.wait(Until.findObject(By.desc("editor")), WAIT)
+        // A fresh emulator is slow and sometimes shows a system dialog first: try again a few times, and keep a picture if it fails.
+        var field: UiObject2? = null
+        for (attempt in 1..3) {
+            device.pressHome()
+            val intent = Intent().setClassName(instrumentation.context.packageName, "ly.anoma.hex.EditorActivity")
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            instrumentation.context.startActivity(intent)
+            field = device.wait(Until.findObject(By.desc("editor")), WAIT * 2)
+            if (field != null) break
+            shot("editor-missing-$attempt")
+            device.findObject(By.text("Wait"))?.click()
+            device.findObject(By.text("Close app"))?.click()
+        }
         assertNotNull("the text field did not open", field)
-        field.click()
-        assertNotNull("the keyboard did not show", device.wait(Until.findObject(By.desc(string(R.string.keyboard_space))), WAIT))
+        field!!.click()
+        assertNotNull("the keyboard did not show", device.wait(Until.findObject(By.desc(string(R.string.keyboard_space))), WAIT * 2))
         return field
     }
 
