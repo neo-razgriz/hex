@@ -170,6 +170,14 @@ android {
             keyAlias = upload.getProperty("keyAlias")
             keyPassword = upload.getProperty("keyPassword")
         }
+        // The fork's CI builds are all signed with this one key (fork-debug.keystore, a throwaway with the well-known password
+        // "android", no secret), so each build installs over the last. Without it every runner makes a new debug key and
+        // Android refuses the update. Skipped when the file is absent, so other builds keep Android's own debug key.
+        file("fork-debug.keystore").takeIf { it.isFile }?.let { keystore ->
+            getByName("debug") {
+                storeFile = keystore; storePassword = "android"; keyAlias = "hexforkdebug"; keyPassword = "android"
+            }
+        }
         create("preview") {
             storeFile = previewKey.getProperty("storeFile")?.let { previewProperties.parentFile.resolve(it) }
             storePassword = previewKey.getProperty("storePassword")
