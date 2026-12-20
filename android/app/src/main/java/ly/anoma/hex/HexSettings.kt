@@ -63,7 +63,7 @@ import ly.anoma.hex.words.WordsStore
 private enum class Page(val title: Int) {
     Home(R.string.app_name), Dictation(R.string.settings_dictation), Keyboard(R.string.settings_keyboard), Privacy(R.string.settings_privacy),
     Labs(R.string.settings_labs),
-    Language(R.string.settings_dictation_language), Shown(R.string.languages_shown), Models(R.string.models_title), Layout(R.string.settings_keyboard_layout), Height(R.string.settings_keyboard_height),
+    Language(R.string.settings_dictation_language), Shown(R.string.languages_shown), Models(R.string.models_title), Layout(R.string.settings_keyboard_layout), EmojiKeyPage(R.string.emoji_key_title), Height(R.string.settings_keyboard_height),
     Styles(R.string.settings_style),
     Policy(R.string.settings_privacy_policy), Licences(R.string.settings_licences), Licence(R.string.settings_licences),
     Feedback(R.string.feedback_send_feedback), Diagnostics(R.string.diagnostics),
@@ -72,7 +72,7 @@ private enum class Page(val title: Int) {
     val parent get() = when (this) {
         Diagnostics, HoldDelays, Holds, Sounds -> Labs
         Language, Shown, Models, Styles, Replacements, WordsFile -> Dictation
-        Layout, Height, KeyColors -> Keyboard
+        Layout, Height, KeyColors, EmojiKeyPage -> Keyboard
         Policy, Licences -> Privacy
         Licence -> Licences
         else -> Home
@@ -221,8 +221,7 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
     val hungarianQwerty = remember(revision) { typing.hungarianQwerty }
     val arabicLayout = remember(revision) { typing.arabicLayout }
     val hebrewLayout = remember(revision) { typing.hebrewLayout }
-    val emojiOnEnter = remember(revision) { typing.emojiOnEnter }
-    val hideEmojiKey = remember(revision) { typing.hideEmojiKey }
+    val emojiKey = remember(revision) { typing.emojiKey }
     val slideLayout = remember(revision) { typing.slideLayout }
     val releaseTicks = remember(revision) { typing.releaseTicks }
     val hideTypedWord = remember(revision) { typing.hideTypedWord }
@@ -482,10 +481,8 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                             Rule(); Toggle(stringResource(R.string.settings_haptics), stringResource(R.string.settings_haptics_detail), haptics) { typing.haptics = it }
                             Rule(); Toggle(stringResource(R.string.hebrew_layout), stringResource(R.string.hebrew_layout_detail),
                                 hebrewLayout, noteLines = Int.MAX_VALUE) { typing.hebrewLayout = it }
-                            Rule(); Toggle(stringResource(R.string.emoji_on_enter), stringResource(R.string.emoji_on_enter_detail),
-                                emojiOnEnter, noteLines = Int.MAX_VALUE) { typing.emojiOnEnter = it }
-                            Rule(); Toggle(stringResource(R.string.hide_emoji_key), stringResource(R.string.hide_emoji_key_detail),
-                                hideEmojiKey, noteLines = Int.MAX_VALUE) { typing.hideEmojiKey = it }
+                            Rule(); Entry(stringResource(R.string.emoji_key_title), value = stringResource(emojiKey.label),
+                                action = { open(Page.EmojiKeyPage) })
                             Rule(); Toggle(stringResource(R.string.tap_edits_word), stringResource(R.string.tap_edits_word_detail),
                                 tapEditsWord, noteLines = Int.MAX_VALUE) { typing.tapEditsWord = it }
                             Rule(); Toggle(stringResource(R.string.hide_typed_word), stringResource(R.string.hide_typed_word_detail),
@@ -923,6 +920,13 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                     }
                     // The keys' colours are a customization of the default layout: the default as it is, or its keys in a colour. The
                     // choice is made here and in the Hex menu. A colour turns the key colours on, the default turns them off.
+                    Page.EmojiKeyPage -> Card {
+                        EmojiKey.entries.forEachIndexed { i, it ->
+                            if (i != 0) Rule()
+                            Entry(stringResource(it.label), stringResource(it.detail), value = if (it == emojiKey) "✓" else "",
+                                action = { typing.emojiKey = it; open(Page.Keyboard) }, noteLines = Int.MAX_VALUE)
+                        }
+                    }
                     Page.KeyColors -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         fun choose(it: KeyColor) { typing.keyColors = true; typing.keyColor = it; open(Page.Keyboard) }
                         Card {

@@ -236,8 +236,8 @@ internal class SpeechPreferences(private val context: Context) {
             .copy(listensAmong = candidates.takeIf { it.size > 1 } ?: emptyList())
     // Labs › Automatic listens for the language, on by default unless Faster English dictation is on.
     var listenForLanguage: Boolean
-        get() = prefs.getBoolean("listenForLanguage", !fastEnglish)
-        set(value) { prefs.edit().putBoolean("listenForLanguage", value).apply() }
+        get() = prefs.getBoolean("listenForLanguageOff", false)
+        set(value) { prefs.edit().putBoolean("listenForLanguageOff", value).apply() }
     /** What Automatic chooses among, whether or not it is the language chosen now: [automaticLanguage] alone with the
      * lab off. */
     val automaticCandidates: List<DictationLanguage>

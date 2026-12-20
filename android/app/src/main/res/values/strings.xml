@@ -291,6 +291,13 @@
     <string name="compact_german_detail">German QWERTZ without the ü, ö and ä keys; hold a, o or u for them</string>
     <string name="hungarian_qwerty">Hungarian QWERTY layout</string>
     <string name="hungarian_qwerty_detail">Hungarian on QWERTY instead of QWERTZ, the same held accents</string>
+    <string name="emoji_key_title">Emoji key</string>
+    <string name="emoji_key_key">Key</string>
+    <string name="emoji_key_key_detail">An emoji key beside the space bar</string>
+    <string name="emoji_key_enter">On Enter</string>
+    <string name="emoji_key_enter_detail">No emoji key. Space takes its room, and holding Enter opens emoji, as SwiftKey does</string>
+    <string name="emoji_key_off">Off</string>
+    <string name="emoji_key_off_detail">No emoji key and nothing in its place. The Emoji tool in Keyboard tools still opens emoji</string>
     <string name="hide_emoji_key">Hide the emoji key</string>
     <string name="hide_emoji_key_detail">Removes the emoji key on the letters and gives space its room. Nothing replaces it. The Emoji tool in Keyboard tools still opens emoji</string>
     <string name="emoji_on_enter">Emoji on Enter</string>
@@ -370,7 +377,7 @@
     <string name="key_color">Color</string>
     <string name="key_color_black">Black</string>
     <string name="key_color_contrast">High contrast</string>
-    <string name="key_color_graphite">Graphite</string>
+    <string name="key_color_fluent">Fluent Adaptive</string>
     <string name="key_color_white">White</string>
     <string name="key_color_navy">Navy</string>
     <string name="key_color_forest">Forest</string>

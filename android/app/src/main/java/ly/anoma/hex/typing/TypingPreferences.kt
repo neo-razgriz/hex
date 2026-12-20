@@ -1,5 +1,6 @@
 package ly.anoma.hex.typing
 
+import ly.anoma.hex.R
 import android.content.Context
 import android.content.SharedPreferences
 import java.security.MessageDigest
@@ -130,6 +131,10 @@ internal class TypingPreferences(private val prefs: SharedPreferences) {
     var emojiOnEnter: Boolean
         get() = prefs.getBoolean(EMOJI_ON_ENTER, true)
         set(value) { prefs.edit().putBoolean(EMOJI_ON_ENTER, value).apply() }
+    /** Keyboard › Emoji key: where emoji is, from the two switches below it ([emojiOnEnter], [hideEmojiKey]), kept as they were. */
+    var emojiKey: EmojiKey
+        get() = when { hideEmojiKey -> EmojiKey.Off; emojiOnEnter -> EmojiKey.OnEnter; else -> EmojiKey.Key }
+        set(value) { prefs.edit().putBoolean(EMOJI_ON_ENTER, value == EmojiKey.OnEnter).putBoolean(HIDE_EMOJI_KEY, value == EmojiKey.Off).apply() }
     /** Labs › Keyboard › Hide the emoji key: no emoji key on the letters, its room goes to space, and nothing replaces it. */
     var hideEmojiKey: Boolean
         get() = prefs.getBoolean(HIDE_EMOJI_KEY, false)
@@ -438,4 +443,11 @@ internal class TypingPreferences(private val prefs: SharedPreferences) {
         const val HARDWARE_KEYBOARD = "hardwareKeyboard"
         const val TEST_KEYBOARD_ON_HOME = "testKeyboardOnHome"
     }
+}
+
+/** Where emoji is on the letters page: its own key beside space, a hold of Enter (no key), or nowhere. */
+internal enum class EmojiKey(val label: Int, val detail: Int) {
+    Key(R.string.emoji_key_key, R.string.emoji_key_key_detail),
+    OnEnter(R.string.emoji_key_enter, R.string.emoji_key_enter_detail),
+    Off(R.string.emoji_key_off, R.string.emoji_key_off_detail),
 }

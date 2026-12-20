@@ -62,3 +62,7 @@ Gathered while working through the findings. None of them blocked the work, each
 10. **Wishlist 15 and 16.** Decided: parity with SwiftKey, as built.
 11. **Wishlist 12.** Decided: arrows only with two or more layouts, as built.
 12. **Wishlist 19.** Decided: one Theme. The default layout, with the key colors as its customization. Built.
+
+## Decided
+
+D1 (dictation follows the layout, auto-detect off), D4 (as is), D8 (merged into Emoji key), wishlist 11 (completions only), 3b (Fluent Adaptive, measured from the SwiftKey video), wishlist 18 (it was Gboard's spell checker).

@@ -6,11 +6,11 @@ The review of these changes is in [REVIEW.md](REVIEW.md). The Review column name
 
 | # | Wish | Status | Review |
 | --- | --- | --- | --- |
-| 1 | Remove the emoji key, show it as a hint above Enter | Built, Labs > Keyboard > Emoji on Enter | D8, Q12 |
+| 1 | Remove the emoji key, show it as a hint above Enter | Built, now one Keyboard > Emoji key choice: Key, On Enter or Off | D8, Q12 |
 | 2 | Switch languages by sliding the space key | Built, Labs > Keyboard > Slide space to switch layout | D1, D4, Q12 |
 | 3 | High contrast theme | Built, Labs > Key colors > High contrast | Q5 |
-| 3b | SwiftKey's flat dark look: black keys that look better than High contrast's harsh black and white | Started: a Graphite key color (soft dark grey, flat) is in Key colors. The greys are a guess, so compare it with a SwiftKey screenshot, then tune |  |
-| 3c | Option to hide the emoji key (no replacement) | Built, Labs > Keyboard > Hide the emoji key | D8 |
+| 3b | SwiftKey's flat dark look: black keys that look better than High contrast's harsh black and white | Built as Fluent Adaptive (Key colors), using the grey measured from your SwiftKey video: keys #222222 in dark, white keys in light, all keys one flat color. Pressed shades are guesses. The keyboard background stays the system's (SwiftKey's is #131313) | Q5 |
+| 3c | Option to hide the emoji key (no replacement) | Built, as Keyboard > Emoji key > Off | D8 |
 | 4 | Haptics for long press and for release | Long press: already exists as Labs > Click when a hold opens. Release: built, Labs > Tick on every release | Q10, Q12 |
 | 5 | Word suggestions are poor (the left slot is always the typed word in quotes) | Withdrawn: English autocomplete is fine. Only Hebrew (6) lacks suggestions |  |
 | 6 | Hebrew word suggestions | Built: he.hextm (100,000 words, 425,000 word pairs, 3.6 MB) and he.valid (152,000 more words), from OpenSubtitles 2018 and Hebrew Wikipedia. It also turns on spatial autocorrect for Hebrew. Not yet tried on a phone. See below | D5, D9 |
@@ -64,3 +64,11 @@ Labs > Hebrew dictation > Fast model. Review: D2, D3, D7, Q2, Q3, Q4, Q6. It use
 ## Hebrew typing model (built)
 
 `benchmark/typing/build-hebrew-model.py` builds `he.hextm` and `he.valid` from the OpenSubtitles 2018 Hebrew frequency list (hermitdave/FrequencyWords, CC BY-SA 4.0) mixed 50/50 by share with the words of Hebrew Wikipedia (CC BY-SA 4.0), with word pairs from Wikipedia. Checked on 20,000 held-out Tatoeba Hebrew sentences: 96.5% of their words are in the model, 99.4% in the model or its validity list. Not done: the full quality gate (it needs Hebrew tap sets built from the English benchmark input, which is not in the repository), and any check that Hebrew autocorrect leaves correctly typed words alone. Hebrew has no vowels in everyday writing, so test it on a phone before trusting autocorrect, and turn it off with the main Autocorrect toggle if it misbehaves. The two source datasets are share-alike, so the model files carry CC BY-SA 4.0 terms (see THIRD_PARTY_NOTICES.md). ivrit.ai transcripts were not used: those datasets are gated.
+
+
+## Decisions taken
+
+- Dictation follows the selected layout's language. "Automatic listens for the language" (the auto-detect) is off by default, so Hebrew on the Hebrew layout always goes to ivrit.ai. The switch is still in Labs. Its saved setting was reset by renaming the key.
+- Emoji on Enter and Hide the emoji key are one Emoji key choice. The two old settings still hold the value.
+- Space slide keeps the cursor on hold, not on a plain slide.
+- Reopened words offer completions only, no typo fixes.

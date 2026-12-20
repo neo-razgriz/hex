@@ -26,8 +26,19 @@ class HighContrastTest {
         assertEquals(0xFFFFFFFF.toInt(), dark.keyFill)
     }
 
-    @Test fun onlyHighContrastHasASeparateDarkSet() {
-        assertEquals(listOf(KeyColor.HighContrast), KeyColor.entries.filter { it.nightKeys != null })
+    @Test fun onlyTheAdaptiveThemesHaveASeparateDarkSet() {
+        assertEquals(listOf(KeyColor.HighContrast, KeyColor.FluentAdaptive), KeyColor.entries.filter { it.nightKeys != null })
         assertEquals(KeyColor.HighContrast, KeyColor.of("contrast"))
+        assertEquals(KeyColor.FluentAdaptive, KeyColor.of("fluent"))
+    }
+
+    @Test fun fluentAdaptiveIsSwiftKeysFlatGreyInDarkAndReadableInBoth() {
+        val light = KeyColor.FluentAdaptive.keys!!
+        val dark = KeyColor.FluentAdaptive.nightKeys!!
+        assertEquals(0xFF222222.toInt(), dark.keyFill)
+        for (set in listOf(light, dark)) {
+            assertTrue(ratio(set.ink, set.keyFill) > 7.0)
+            assertTrue(ratio(set.ink, set.keyPressedFill) > 4.5)
+        }
     }
 }
