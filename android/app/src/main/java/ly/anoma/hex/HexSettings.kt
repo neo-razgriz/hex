@@ -477,6 +477,16 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                                 { try { context.startActivity(Intent(Settings.ACTION_USER_DICTIONARY_SETTINGS)) } catch (_: android.content.ActivityNotFoundException) {} })
                             Rule(); Toggle(stringResource(R.string.settings_popups), stringResource(R.string.settings_popups_detail), popups) { typing.popups = it }
                             Rule(); Toggle(stringResource(R.string.settings_haptics), stringResource(R.string.settings_haptics_detail), haptics) { typing.haptics = it }
+                            Rule(); Toggle(stringResource(R.string.hebrew_layout), stringResource(R.string.hebrew_layout_detail),
+                                hebrewLayout, noteLines = Int.MAX_VALUE) { typing.hebrewLayout = it }
+                            Rule(); Toggle(stringResource(R.string.emoji_on_enter), stringResource(R.string.emoji_on_enter_detail),
+                                emojiOnEnter, noteLines = Int.MAX_VALUE) { typing.emojiOnEnter = it }
+                            Rule(); Toggle(stringResource(R.string.hide_emoji_key), stringResource(R.string.hide_emoji_key_detail),
+                                hideEmojiKey, noteLines = Int.MAX_VALUE) { typing.hideEmojiKey = it }
+                            Rule(); Toggle(stringResource(R.string.slide_layout), stringResource(R.string.slide_layout_detail),
+                                slideLayout, noteLines = Int.MAX_VALUE) { typing.slideLayout = it }
+                            Rule(); Toggle(stringResource(R.string.release_ticks), stringResource(R.string.release_ticks_detail),
+                                releaseTicks, noteLines = Int.MAX_VALUE) { typing.releaseTicks = it }
                         }
                         // With Labs › Keyboard › Test keyboard on Home, the field is on Home instead.
                         if (!testOnHome) PracticeCard(practice) { practice = it }
@@ -780,22 +790,6 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                                 // and a layout chosen before is kept until the lab is on again.
                                 Toggle(stringResource(R.string.arabic_layout), stringResource(R.string.arabic_layout_detail),
                                     arabicLayout, noteLines = Int.MAX_VALUE) { typing.arabicLayout = it }
-                                Rule()
-                                // Labs › Keyboard › Hebrew layout: the same, for עברית.
-                                Toggle(stringResource(R.string.hebrew_layout), stringResource(R.string.hebrew_layout_detail),
-                                    hebrewLayout, noteLines = Int.MAX_VALUE) { typing.hebrewLayout = it }
-                                Rule()
-                                Toggle(stringResource(R.string.emoji_on_enter), stringResource(R.string.emoji_on_enter_detail),
-                                    emojiOnEnter, noteLines = Int.MAX_VALUE) { typing.emojiOnEnter = it }
-                                Rule()
-                                Toggle(stringResource(R.string.hide_emoji_key), stringResource(R.string.hide_emoji_key_detail),
-                                    hideEmojiKey, noteLines = Int.MAX_VALUE) { typing.hideEmojiKey = it }
-                                Rule()
-                                Toggle(stringResource(R.string.slide_layout), stringResource(R.string.slide_layout_detail),
-                                    slideLayout, noteLines = Int.MAX_VALUE) { typing.slideLayout = it }
-                                Rule()
-                                Toggle(stringResource(R.string.release_ticks), stringResource(R.string.release_ticks_detail),
-                                    releaseTicks, noteLines = Int.MAX_VALUE) { typing.releaseTicks = it }
                                 Rule()
                                 Toggle(stringResource(R.string.learn_words), stringResource(R.string.learn_words_detail),
                                     learnWords) { typing.learnWords = it }
