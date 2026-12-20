@@ -11,7 +11,7 @@ Status as of the `claude/beautiful-johnson-ib1iyr` branch. "Built" means written
 | 3c | Option to hide the emoji key (no replacement) | Built, Labs > Keyboard > Hide the emoji key |
 | 4 | Haptics for long press and for release | Long press: already exists as Labs > Click when a hold opens. Release: built, Labs > Tick on every release |
 | 5 | Word suggestions are poor (the left slot is always the typed word in quotes) | Withdrawn: English autocomplete is fine. Only Hebrew (6) lacks suggestions |
-| 6 | Hebrew word suggestions | Researched, not started. See below |
+| 6 | Hebrew word suggestions | Built: he.hextm (100,000 words, 425,000 word pairs, 3.6 MB) and he.valid (152,000 more words), from OpenSubtitles 2018 and Hebrew Wikipedia. It also turns on spatial autocorrect for Hebrew. Not yet tried on a phone. See below |
 
 | 7 | Fork defaults: the Labs I built start on (Hebrew layout, Hebrew dictation, Fast model, Emoji on Enter, Slide space, Tick on every release) | Built. Hide the emoji key stays off, because Emoji on Enter already removes the key. Say if you want other toggles on by default |
 | 8 | Sort the Labs options into proper categories (existing ones where they fit, new ones where not) | Wishlisted. HexSettings.kt is one 1,000 line screen, so this is a restructure of its Labs section |
@@ -51,3 +51,7 @@ A first useful step that needs no model: while there is no model, show completio
 ## Zipformer Fast model (proof of concept)
 
 Labs > Hebrew dictation > Fast model, off by default. It uses sherpa-onnx's prebuilt library, which imports dlopen, so `check-imports.cmake` exempts that one library from the dlopen and exports rules. Hex may not be listed on Google Play with this in the build. Before shipping, build sherpa-onnx and ONNX Runtime without dlopen or drop the option.
+
+## Hebrew typing model (built)
+
+`benchmark/typing/build-hebrew-model.py` builds `he.hextm` and `he.valid` from the OpenSubtitles 2018 Hebrew frequency list (hermitdave/FrequencyWords, CC BY-SA 4.0) mixed 50/50 by share with the words of Hebrew Wikipedia (CC BY-SA 4.0), with word pairs from Wikipedia. Checked on 20,000 held-out Tatoeba Hebrew sentences: 96.5% of their words are in the model, 99.4% in the model or its validity list. Not done: the full quality gate (it needs Hebrew tap sets built from the English benchmark input, which is not in the repository), and any check that Hebrew autocorrect leaves correctly typed words alone. Hebrew has no vowels in everyday writing, so test it on a phone before trusting autocorrect, and turn it off with the main Autocorrect toggle if it misbehaves. The two source datasets are share-alike, so the model files carry CC BY-SA 4.0 terms (see THIRD_PARTY_NOTICES.md). ivrit.ai transcripts were not used: those datasets are gated.
