@@ -7,6 +7,8 @@ Status as of the `claude/beautiful-johnson-ib1iyr` branch. "Built" means written
 | 1 | Remove the emoji key, show it as a hint above Enter | Built, Labs > Keyboard > Emoji on Enter (off by default) |
 | 2 | Switch languages by sliding the space key | Built, Labs > Keyboard > Slide space to switch layout (off by default) |
 | 3 | High contrast theme | Built, Labs > Key colors > High contrast |
+| 3b | SwiftKey's flat dark look: black keys that look better than High contrast's harsh black and white | Wishlisted, not started |
+| 3c | Option to hide the emoji key (no replacement) | Built, Labs > Keyboard > Hide the emoji key |
 | 4 | Haptics for long press and for release | Long press: already exists as Labs > Click when a hold opens. Release: built, Labs > Tick on every release |
 | 5 | Word suggestions are poor (the left slot is always the typed word in quotes) | Withdrawn: English autocomplete is fine. Only Hebrew (6) lacks suggestions |
 | 6 | Hebrew word suggestions | Researched, not started. See below |
