@@ -542,20 +542,9 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                                     // The download starts on this tap, with its size on the row, or by itself when Labs › Pick the
                                     // English model for this phone chose it. Like the first model's, it waits for Wi-Fi on a
                                     // network that charges for data, unless the person taps Use mobile data.
-                                    when (english) {
-                                        ModelStore.State.Available -> Entry(stringResource(R.string.fast_english_download, size), value = "",
-                                            action = { ModelStore.english.download(context) })
-                                        ModelStore.State.WaitingForWifi -> Entry(stringResource(R.string.fast_english_waiting_wifi, size),
-                                            value = stringResource(R.string.model_use_mobile_data), action = { ModelStore.english.useMobileData(context) }, titleLines = 2)
-                                        is ModelStore.State.Loading -> Entry(stringResource(R.string.fast_english_loading, size, english.percent))
-                                        is ModelStore.State.Retry -> Entry(stringResource(fastEnglishProblem(english.problem)),
-                                            value = stringResource(R.string.model_try_again), action = { ModelStore.english.download(context) })
-                                        ModelStore.State.Ready -> Entry(stringResource(R.string.fast_english_ready, size),
-                                            value = stringResource(R.string.fast_english_delete),
-                                            action = {
-                                                ModelStore.english.delete(context); speech.fastEnglish = false
-                                                speech.fastEnglishOffByHand = ModelChoice.offByHandWhenFasterEnglishTurned(false, speech.fastEnglishOffByHand)
-                                            })
+                                    ModelDownloadEntry(english, size, ModelActions(ModelStore.english, context)) {
+                                        speech.fastEnglish = false
+                                        speech.fastEnglishOffByHand = ModelChoice.offByHandWhenFasterEnglishTurned(false, speech.fastEnglishOffByHand)
                                     }
                                 }
                                 Rule()
@@ -585,18 +574,7 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                                     }
                                     if (hebrewFast) {
                                         Rule()
-                                        when (zipformerState) {
-                                            ModelStore.State.Available -> Entry(stringResource(R.string.fast_english_download, zipformerSize), value = "",
-                                                action = { Zipformer.download(context) })
-                                            ModelStore.State.WaitingForWifi -> Entry(stringResource(R.string.fast_english_waiting_wifi, zipformerSize),
-                                                value = stringResource(R.string.model_use_mobile_data), action = { Zipformer.useMobileData(context) }, titleLines = 2)
-                                            is ModelStore.State.Loading -> Entry(stringResource(R.string.fast_english_loading, zipformerSize, zipformerState.percent))
-                                            is ModelStore.State.Retry -> Entry(stringResource(fastEnglishProblem(zipformerState.problem)),
-                                                value = stringResource(R.string.model_try_again), action = { Zipformer.download(context) })
-                                            ModelStore.State.Ready -> Entry(stringResource(R.string.fast_english_ready, zipformerSize),
-                                                value = stringResource(R.string.fast_english_delete),
-                                                action = { Zipformer.delete(context); speech.hebrewFast = false })
-                                        }
+                                        ModelDownloadEntry(zipformerState, zipformerSize, ModelActions.zipformer(context)) { speech.hebrewFast = false }
                                     }
                                     Rule()
                                     // The smaller quantized model is the default. Full precision is the unquantized file: larger, and it
@@ -604,18 +582,7 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                                     Toggle(stringResource(R.string.hebrew_full), stringResource(R.string.hebrew_full_detail, ModelStore.hebrew.megabytes),
                                         hebrewFull, noteLines = Int.MAX_VALUE) { speech.hebrewFullPrecision = it }
                                     Rule()
-                                    when (hebrewDownload) {
-                                        ModelStore.State.Available -> Entry(stringResource(R.string.fast_english_download, hebrewSize), value = "",
-                                            action = { hebrewStore.download(context) })
-                                        ModelStore.State.WaitingForWifi -> Entry(stringResource(R.string.fast_english_waiting_wifi, hebrewSize),
-                                            value = stringResource(R.string.model_use_mobile_data), action = { hebrewStore.useMobileData(context) }, titleLines = 2)
-                                        is ModelStore.State.Loading -> Entry(stringResource(R.string.fast_english_loading, hebrewSize, hebrewDownload.percent))
-                                        is ModelStore.State.Retry -> Entry(stringResource(fastEnglishProblem(hebrewDownload.problem)),
-                                            value = stringResource(R.string.model_try_again), action = { hebrewStore.download(context) })
-                                        ModelStore.State.Ready -> Entry(stringResource(R.string.fast_english_ready, hebrewSize),
-                                            value = stringResource(R.string.fast_english_delete),
-                                            action = { hebrewStore.delete(context) })
-                                    }
+                                    ModelDownloadEntry(hebrewDownload, hebrewSize, ModelActions(hebrewStore, context)) {}
                                 }
                                 Rule()
                                 // Labs › Pick the English model for this phone: off, nothing is measured or kept, and turning it
@@ -1033,6 +1000,33 @@ private fun reflow(lines: List<String>) = buildString {
 @Composable internal fun Card(mod: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(mod.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(colorResource(R.color.sheet)), content = content)
 }
+/** What a model download can be asked to do: [ModelStore] and the Zipformer's four files both do it. */
+internal class ModelActions(val download: () -> Unit, val useMobileData: () -> Unit, val delete: () -> Unit) {
+    constructor(store: ModelStore, context: android.content.Context) :
+        this({ store.download(context) }, { store.useMobileData(context) }, { store.delete(context) })
+    companion object {
+        fun zipformer(context: android.content.Context) =
+            ModelActions({ Zipformer.download(context) }, { Zipformer.useMobileData(context) }, { Zipformer.delete(context) })
+    }
+}
+
+/** One row for a model download in any state: it starts on a tap with its size on the row, waits for Wi-Fi on a network
+ * that charges for data unless Use mobile data is tapped, offers a retry after a problem, and deletes once ready ([afterDelete]
+ * then runs, to turn the setting off). */
+@Composable private fun ModelDownloadEntry(state: ModelStore.State, megabytes: Int, model: ModelActions,
+                                           afterDelete: () -> Unit) {
+    when (state) {
+        ModelStore.State.Available -> Entry(stringResource(R.string.fast_english_download, megabytes), value = "", action = { model.download() })
+        ModelStore.State.WaitingForWifi -> Entry(stringResource(R.string.fast_english_waiting_wifi, megabytes),
+            value = stringResource(R.string.model_use_mobile_data), action = { model.useMobileData() }, titleLines = 2)
+        is ModelStore.State.Loading -> Entry(stringResource(R.string.fast_english_loading, megabytes, state.percent))
+        is ModelStore.State.Retry -> Entry(stringResource(fastEnglishProblem(state.problem)),
+            value = stringResource(R.string.model_try_again), action = { model.download() })
+        ModelStore.State.Ready -> Entry(stringResource(R.string.fast_english_ready, megabytes),
+            value = stringResource(R.string.fast_english_delete), action = { model.delete(); afterDelete() })
+    }
+}
+
 @Composable internal fun Rule() {
     Spacer(Modifier.fillMaxWidth().padding(start = 16.dp).height(1.dp).background(colorResource(R.color.rule)))
 }
