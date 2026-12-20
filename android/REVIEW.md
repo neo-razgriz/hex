@@ -48,7 +48,7 @@ Suggested order: D1, Q1, Q4 (small changes that affect what you see when testing
 
 ## Questions for later
 
-Gathered while working through the findings. None of them blocked the work, each has a default that was used.
+Gathered while working through the findings. A default listed next to a question is only what the code does today. It is not a decision, and nothing is done about an item until it is answered. Items answered are listed under Decided at the end.
 
 1. **D1.** On a Hebrew layout (or a Hebrew phone) Automatic now starts in ivrit.ai, which cannot detect languages. English speech there is also written as Hebrew, so you switch the layout or pick English. Is that right, or do you want a per-dictation way to say "English this time" (for example the existing hold of space)?
 2. **D6.** Should Hebrew dictation sit behind Labs, as upstream will probably expect, or stay in the language list in the fork?
@@ -66,3 +66,12 @@ Gathered while working through the findings. None of them blocked the work, each
 ## Decided
 
 D1 (dictation follows the layout, auto-detect off), D4 (as is), D8 (merged into Emoji key), wishlist 11 (completions only), 3b (Fluent Adaptive, measured from the SwiftKey video), wishlist 18 (it was Gboard's spell checker).
+
+## Still open, waiting for an answer (nothing done on these)
+
+- **D7.** The `dlopen` import in the sherpa library and Google Play: build ONNX Runtime without it, drop the Fast model before listing, or ignore it.
+- **D6.** Hebrew dictation behind Labs or in the language list.
+- **D5.** The sherpa library (22 MB) and the Hebrew typing model (6.3 MB) bundled, or downloaded on demand.
+- **D3.** Feeding the Zipformer audio while you speak.
+- **Q12.** Tests for the decode order and the gestures.
+- **D9.** Translations of the new strings.

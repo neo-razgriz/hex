@@ -52,6 +52,7 @@ import ly.anoma.hex.keyboard.KeyboardHeight
 import ly.anoma.hex.speech.*
 import ly.anoma.hex.typing.AdaptiveTouchModel
 import ly.anoma.hex.typing.AdaptiveTouchStore
+import ly.anoma.hex.typing.EmojiKey
 import ly.anoma.hex.typing.TypingPreferences
 import ly.anoma.hex.updates.Updates
 import ly.anoma.hex.words.ImportedWordsRows
