@@ -48,6 +48,8 @@
     <string name="setup_done">Done</string>
 
     <!-- The speech model, in setup and in Dictation -->
+    <string name="models_title">Speech models</string>
+    <string name="models_standard">All languages</string>
     <string name="model_title">Speech model</string>
     <string name="model_ready">Runs on this phone, even offline</string>
     <string name="model_available">Using the smaller built-in model</string>

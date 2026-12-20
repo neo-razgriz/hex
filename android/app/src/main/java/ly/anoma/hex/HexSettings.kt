@@ -63,7 +63,7 @@ import ly.anoma.hex.words.WordsStore
 private enum class Page(val title: Int) {
     Home(R.string.app_name), Dictation(R.string.settings_dictation), Keyboard(R.string.settings_keyboard), Privacy(R.string.settings_privacy),
     Labs(R.string.settings_labs),
-    Language(R.string.settings_dictation_language), Shown(R.string.languages_shown), Layout(R.string.settings_keyboard_layout), Height(R.string.settings_keyboard_height),
+    Language(R.string.settings_dictation_language), Shown(R.string.languages_shown), Models(R.string.models_title), Layout(R.string.settings_keyboard_layout), Height(R.string.settings_keyboard_height),
     Styles(R.string.settings_style),
     Policy(R.string.settings_privacy_policy), Licences(R.string.settings_licences), Licence(R.string.settings_licences),
     Feedback(R.string.feedback_send_feedback), Diagnostics(R.string.diagnostics),
@@ -71,7 +71,7 @@ private enum class Page(val title: Int) {
     HoldDelays(R.string.hold_delay), Holds(R.string.hold_space), Sounds(R.string.dictation_sound);
     val parent get() = when (this) {
         Diagnostics, KeyColors, HoldDelays, Holds, Sounds -> Labs
-        Language, Shown, Styles, Replacements, WordsFile -> Dictation
+        Language, Shown, Models, Styles, Replacements, WordsFile -> Dictation
         Layout, Height -> Keyboard
         Policy, Licences -> Privacy
         Licence -> Licences
@@ -442,9 +442,7 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                             WordsRows(speech, words, revision, customVocabulary, { open(Page.Replacements) }, { open(Page.WordsFile) })
                         }
                         Card {
-                            val action = modelAction(model)
-                            Entry(stringResource(R.string.model_title), modelStatus(model), action?.let { stringResource(it) } ?: "",
-                                if (action != null) download else null)
+                            Entry(stringResource(R.string.models_title), modelStatus(model), action = { open(Page.Models) })
                             // Not while Automatic chooses among several languages: those dictations all use today's model.
                             // Chosen for this phone (Labs › Pick the English model for this phone), the line says what is
                             // true now: waiting for Wi-Fi, downloading, stopped, or in use.
@@ -522,10 +520,16 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                     Page.Diagnostics -> if (BuildConfig.DIAGNOSTICS) DiagnosticsPage()
                     Page.Replacements -> WordReplacementsPage(speech, words, revision)
                     Page.WordsFile -> WordsFilePage(speech, words, revision)
-                    Page.Labs -> {
+                    // Dictation › Speech models: each language's model, with its download and delete, and the choice between them.
+                    Page.Models -> {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Label(stringResource(R.string.labs_dictation), muted = true, size = 14,
-                                mod = Modifier.padding(start = 16.dp))
+                            Label(stringResource(R.string.models_standard), muted = true, size = 14, mod = Modifier.padding(start = 16.dp))
+                            Card {
+                                val action = modelAction(model)
+                                Entry(stringResource(R.string.model_title), modelStatus(model), action?.let { stringResource(it) } ?: "",
+                                    if (action != null) download else null)
+                            }
+                            Label(DictationLanguage.English.label, muted = true, size = 14, mod = Modifier.padding(start = 16.dp))
                             Card {
                                 val size = ModelStore.english.megabytes
                                                 // Its line says what the download is and what stays as it was, and is never cut off, however
@@ -550,7 +554,9 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                                         speech.fastEnglishOffByHand = ModelChoice.offByHandWhenFasterEnglishTurned(false, speech.fastEnglishOffByHand)
                                     }
                                 }
-                                Rule()
+                            }
+                            Label(DictationLanguage.Hebrew.label, muted = true, size = 14, mod = Modifier.padding(start = 16.dp))
+                            Card {
                                 // Labs › Hebrew dictation: the download starts on its row, waits for Wi-Fi like the others, and
                                 // Hebrew keeps the standard model until the file is there and fits in memory.
                                 val hebrewSize = hebrewStore.megabytes
@@ -587,7 +593,15 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                                     Rule()
                                     ModelDownloadEntry(hebrewDownload, hebrewSize, ModelActions(hebrewStore, context)) {}
                                 }
-                                Rule()
+                            }
+                        }
+                    }
+                    Page.Labs -> {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Label(stringResource(R.string.labs_dictation), muted = true, size = 14,
+                                mod = Modifier.padding(start = 16.dp))
+                            Card {
+                                val size = ModelStore.english.megabytes
                                 // Labs › Pick the English model for this phone: off, nothing is measured or kept, and turning it
                                 // off deletes its numbers. A setting or download it already made stays, as an ordinary one.
                                 // On is a new request: an earlier by-hand off of faster English dictation no longer holds it.
