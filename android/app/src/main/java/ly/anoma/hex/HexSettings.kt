@@ -225,6 +225,7 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
     val hideEmojiKey = remember(revision) { typing.hideEmojiKey }
     val slideLayout = remember(revision) { typing.slideLayout }
     val releaseTicks = remember(revision) { typing.releaseTicks }
+    val hideTypedWord = remember(revision) { typing.hideTypedWord }
     val hebrewModel = remember(revision) { speech.hebrewModel }
     val hebrewFull = remember(revision) { speech.hebrewFullPrecision }
     val hebrewStore = if (hebrewFull) ModelStore.hebrew else ModelStore.hebrewQuantized
@@ -483,6 +484,8 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                                 emojiOnEnter, noteLines = Int.MAX_VALUE) { typing.emojiOnEnter = it }
                             Rule(); Toggle(stringResource(R.string.hide_emoji_key), stringResource(R.string.hide_emoji_key_detail),
                                 hideEmojiKey, noteLines = Int.MAX_VALUE) { typing.hideEmojiKey = it }
+                            Rule(); Toggle(stringResource(R.string.hide_typed_word), stringResource(R.string.hide_typed_word_detail),
+                                hideTypedWord, noteLines = Int.MAX_VALUE) { typing.hideTypedWord = it }
                             Rule(); Toggle(stringResource(R.string.slide_layout), stringResource(R.string.slide_layout_detail),
                                 slideLayout, noteLines = Int.MAX_VALUE) { typing.slideLayout = it }
                             Rule(); Toggle(stringResource(R.string.release_ticks), stringResource(R.string.release_ticks_detail),

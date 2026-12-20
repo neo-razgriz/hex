@@ -295,8 +295,10 @@
     <string name="hide_emoji_key_detail">Removes the emoji key on the letters and gives space its room. Nothing replaces it. The Emoji tool in Keyboard tools still opens emoji</string>
     <string name="emoji_on_enter">Emoji on Enter</string>
     <string name="emoji_on_enter_detail">Removes the emoji key on the letters and gives space its room. Hold Enter for emoji, as SwiftKey does</string>
+    <string name="hide_typed_word">Hide the typed word</string>
+    <string name="hide_typed_word_detail">The suggestion strip never offers the word exactly as typed, only other words. Space types it</string>
     <string name="slide_layout">Slide space to switch layout</string>
-    <string name="slide_layout_detail">Slide across the space bar to switch between your phone\'s languages\' layouts, as SwiftKey does. Moves the cursor no more</string>
+    <string name="slide_layout_detail">Slide a little across the space bar to switch between your phone\'s languages\' layouts, as SwiftKey does. Hold the space bar still, then slide, to move the cursor</string>
     <string name="release_ticks">Tick on every release</string>
     <string name="release_ticks_detail">With Haptics on, a key ticks as it lifts, not only after a long press</string>
     <string name="hebrew_layout">Hebrew layout</string>

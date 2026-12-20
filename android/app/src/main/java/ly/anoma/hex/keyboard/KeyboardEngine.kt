@@ -596,16 +596,19 @@ internal class KeyboardEngine(
             val pause = correctingField && !w.standIn && canEndWord()
             val token = w.token
             val typed = shown(Suggestion(token, Suggestion.Kind.Typed))
-            showWord(token, Suggestion.withEmoji(w.strip(autocorrect = false).map(::shown), emojiFor(w)),
-                if (pause) typed else null, early = pause)
+            // Labs › Keyboard › Hide the typed word: only what could replace it, and no chip for the word as typed.
+            val hide = feedback.hideTypedWord
+            fun offered(list: List<Suggestion>) = if (hide) list.filter { it.kind != Suggestion.Kind.Typed } else list
+            showWord(token, Suggestion.withEmoji(offered(w.strip(autocorrect = false).map(::shown)), emojiFor(w)),
+                if (pause && !hide) typed else null, early = pause)
             if (!pause) return
             val fixes = feedback.autocorrect
             pendingChip = Runnable {
                 pendingChip = null
-                if (word === w && w.token == token) showWord(token, Suggestion.withEmoji(w.strip(fixes, nearWords = true).map {
+                if (word === w && w.token == token) showWord(token, Suggestion.withEmoji(offered(w.strip(fixes, nearWords = true).map {
                     if (it.kind == Suggestion.Kind.Fix && feedback.blocked(w.decoder.model.language, token, it.text))
                         Suggestion(it.text, Suggestion.Kind.Word) else it
-                }.map(::shown), emojiFor(w)), typed)
+                }.map(::shown)), emojiFor(w)), if (hide) null else typed)
             }.also { main?.postDelayed(it, CHIP_PAUSE_MS) ?: it.run() }
             return
         }

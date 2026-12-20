@@ -51,7 +51,7 @@ internal class KeyPlaneView(context: Context, private val ime: HexKeyboard, priv
         /** The option Enter offers when held with Labs › Keyboard › Emoji on Enter: lifting on it opens the emoji panel. */
         const val EMOJI_HOLD = "😀"
         /** Labs › Keyboard › Slide space to switch layout: how far (dp) a slide must travel to switch when it lifts. */
-        const val LAYOUT_SLIDE = 56f
+        const val LAYOUT_SLIDE = 16f
         fun Int.isLight() = (Color.red(this) * 299 + Color.green(this) * 587 + Color.blue(this) * 114) / 1000 > 128
     }
     private val density = resources.displayMetrics.density
@@ -169,7 +169,9 @@ internal class KeyPlaneView(context: Context, private val ime: HexKeyboard, priv
     private val holdSpace = Runnable {
         // Not while the emoji search is open: its keys type into the search, and a hold there is a space.
         if (!spaceKey.isPressed || !spaceGesture.still || searching) return@Runnable
-        when (ime.feedback.holdSpace.hold) {
+        // With Slide space to switch layout on, a still hold is the cursor trackpad, as SwiftKey's, unless it is set to dictate.
+        val hold = ime.feedback.holdSpace.hold.let { if (it == HoldSpace.Hold.LanguageList && ime.feedback.slideLayout) HoldSpace.Hold.Trackpad else it }
+        when (hold) {
             HoldSpace.Hold.LanguageList -> { spaceKey.isPressed = false; spaceKey.performLongClick() }
             HoldSpace.Hold.Trackpad -> { spaceGesture.hold(); tap(context, ime.feedback.haptics, Tap.Press, ime.feedback.vibrationPercent) }
             // As the Hex key held: the key leaves the rollover, so other keys type around it, and it types no space.
@@ -270,11 +272,11 @@ internal class KeyPlaneView(context: Context, private val ime: HexKeyboard, priv
             removeCallbacks(holdSpace)
             val pressed = v.isPressed
             // Labs › Keyboard › Slide space to switch layout: a long enough slide switches as it lifts and types no space.
-            if (pressed && !searching && !talkingSpace && ime.feedback.slideLayout && spaceGesture.sliding &&
-                kotlin.math.abs(spaceDx) >= LAYOUT_SLIDE * density) {
+            if (pressed && !searching && !talkingSpace && ime.feedback.slideLayout && !spaceGesture.held &&
+                kotlin.math.abs(spaceDx) >= maxOf(LAYOUT_SLIDE * density, slop * 1.5f)) {
                 v.isPressed = false
                 ime.switchLayout(if (spaceDx > 0) 1 else -1)
-                refreshSpace()
+                refreshSpace(); post { refreshSpace() }
                 tap(context, ime.feedback.haptics, Tap.Press, ime.feedback.vibrationPercent)
                 return
             }

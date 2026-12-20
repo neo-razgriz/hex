@@ -145,6 +145,9 @@ class HexKeyboard : InputMethodService() {
         val all = switchableLayouts()
         if (all.size < 2) return
         feedback.layout = all[(all.indexOf(layoutLanguage).coerceAtLeast(0) + step).mod(all.size)]
+        // Switching the layout switches the dictation language with it, as SwiftKey's language switch does: Automatic follows
+        // the layout, and the space bar's name changes.
+        preferences.language = null
         engine.configureTyping()
     }
     // Android's personal dictionary is read off the main thread, and again whenever it changes.

@@ -134,15 +134,19 @@ internal class TypingPreferences(private val prefs: SharedPreferences) {
     var hideEmojiKey: Boolean
         get() = prefs.getBoolean(HIDE_EMOJI_KEY, false)
         set(value) { prefs.edit().putBoolean(HIDE_EMOJI_KEY, value).apply() }
+    /** Labs › Keyboard › Hide the typed word: the strip never offers the word as typed (space types it). On by default in this fork. */
+    var hideTypedWord: Boolean
+        get() = prefs.getBoolean(HIDE_TYPED_WORD, true)
+        set(value) { prefs.edit().putBoolean(HIDE_TYPED_WORD, value).apply() }
     /** Labs › Keyboard › Slide space to switch layout: a slide across the space bar switches the keyboard layout (right for the
      * next, left for the previous) among the layouts of the phone's languages, instead of moving the cursor. On by default in this fork. */
     var slideLayout: Boolean
         get() = prefs.getBoolean(SLIDE_LAYOUT, true)
         set(value) { prefs.edit().putBoolean(SLIDE_LAYOUT, value).apply() }
     /** Labs › Keyboard › Tick on every release: with Haptics on, every key that types as it lifts ticks, not only one held for
-     * [KeyboardMetrics.RELEASE_TICK_MS] or more. On by default in this fork. */
+     * [KeyboardMetrics.RELEASE_TICK_MS] or more. Off by default: a long press ticks as it lifts, a short tap does not. */
     var releaseTicks: Boolean
-        get() = prefs.getBoolean(RELEASE_TICKS, true)
+        get() = prefs.getBoolean(RELEASE_TICKS, false)
         set(value) { prefs.edit().putBoolean(RELEASE_TICKS, value).apply() }
     /** Labs › Keyboard › SwiftKey words: the words imported from another keyboard's export ([ImportedWords])
      * join your own words in suggestions. Off by default; the imported list stays on the phone while off. */
@@ -391,6 +395,7 @@ internal class TypingPreferences(private val prefs: SharedPreferences) {
         const val EMOJI_ON_ENTER = "emojiOnEnter"
         const val HIDE_EMOJI_KEY = "hideEmojiKey"
         const val SLIDE_LAYOUT = "slideLayout"
+    const val HIDE_TYPED_WORD = "hideTypedWord"
         const val RELEASE_TICKS = "releaseTicks"
         const val LEARN_WORDS = "learnWords"
         const val ADAPTIVE_TOUCH = "adaptiveTouch"

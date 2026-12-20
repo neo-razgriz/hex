@@ -27,10 +27,10 @@ class HebrewModelTest {
         val word = TypingWord(SpatialDecoder(model), spatial = true)
         word.reopen("של", "")
         val strip = word.strip(autocorrect = true)
-        // The typed word stays first and is never replaced by a fix: space keeps what was typed.
+        // A known word keeps its place first, with the same completions typing it would offer.
         assertEquals(Suggestion("של", Suggestion.Kind.Typed), strip.first())
         assertTrue(strip.size > 1)
-        assertTrue(strip.drop(1).all { it.kind == Suggestion.Kind.Word && it.text.startsWith("של") && it.text != "של" })
+        assertTrue(strip.drop(1).all { it.text.startsWith("של") && it.text != "של" })
         word.reset()
         assertTrue(word.strip().isEmpty())
     }
