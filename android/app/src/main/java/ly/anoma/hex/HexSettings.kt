@@ -221,6 +221,7 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
     val arabicLayout = remember(revision) { typing.arabicLayout }
     val hebrewLayout = remember(revision) { typing.hebrewLayout }
     val emojiOnEnter = remember(revision) { typing.emojiOnEnter }
+    val hideEmojiKey = remember(revision) { typing.hideEmojiKey }
     val slideLayout = remember(revision) { typing.slideLayout }
     val releaseTicks = remember(revision) { typing.releaseTicks }
     val hebrewModel = remember(revision) { speech.hebrewModel }
@@ -802,6 +803,9 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                                 Rule()
                                 Toggle(stringResource(R.string.emoji_on_enter), stringResource(R.string.emoji_on_enter_detail),
                                     emojiOnEnter, noteLines = Int.MAX_VALUE) { typing.emojiOnEnter = it }
+                                Rule()
+                                Toggle(stringResource(R.string.hide_emoji_key), stringResource(R.string.hide_emoji_key_detail),
+                                    hideEmojiKey, noteLines = Int.MAX_VALUE) { typing.hideEmojiKey = it }
                                 Rule()
                                 Toggle(stringResource(R.string.slide_layout), stringResource(R.string.slide_layout_detail),
                                     slideLayout, noteLines = Int.MAX_VALUE) { typing.slideLayout = it }

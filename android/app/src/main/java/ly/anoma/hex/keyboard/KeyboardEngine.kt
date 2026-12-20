@@ -352,6 +352,7 @@ internal class KeyboardEngine(
     /** Labs › Keyboard › SwiftKey layout changed: the keys redraw with it, or without it, at once. */
     fun swiftKeyLayoutChanged() { showPlane() }
     fun emojiOnEnterChanged() { showPlane() }
+    fun hideEmojiKeyChanged() { showPlane() }
 
     /** Labs › Keyboard › Compact German layout changed: German's keys redraw with or without their umlaut keys. */
     fun compactGermanChanged() { showPlane() }
@@ -444,7 +445,7 @@ internal class KeyboardEngine(
         surface?.showPage(KeyboardPage(layoutLanguage(), symbols, more, shift.uppercase, shift.locked, EnterKey.from(editor),
             FieldKind.of(editor?.inputType ?: 0), pad, feedback.numberRow,
             if (feedback.localCurrency && pad == null) LocalCurrency.local() else null, feedback.swiftKeyLayout,
-            feedback.compactGerman, feedback.hungarianQwerty, feedback.emojiOnEnter))
+            feedback.compactGerman, feedback.hungarianQwerty, feedback.emojiOnEnter, feedback.hideEmojiKey))
         // The strip's Emoji tool follows the page (Labs › Keyboard › Keyboard tools): the keys' emoji key is
         // on the letters only, never on a symbol page or a pad.
         val emoji = emojiAvailable

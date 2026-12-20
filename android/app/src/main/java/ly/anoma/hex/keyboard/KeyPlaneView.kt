@@ -415,7 +415,7 @@ internal class KeyPlaneView(context: Context, private val ime: HexKeyboard, priv
                 spaceKey to KeyboardMetrics.SPACE, period to KeyboardMetrics.PERIOD, enterKey to enter)
         }
         // Labs › Keyboard › Emoji on Enter: on the letters the emoji key goes and space takes its room.
-        val keys = if (page.emojiOnEnter && !page.symbols) base.filter { it.first !== emojiKey }
+        val keys = if ((page.emojiOnEnter || page.emojiHidden) && !page.symbols) base.filter { it.first !== emojiKey }
             .map { (k, w) -> if (k === spaceKey) k to w + KeyboardMetrics.EMOJI else k to w } else base
         val shown = keys.mapTo(HashSet()) { it.first }
         for (k in listOf(modeKey, comma, emojiKey, spaceKey, period, enterKey) + markKeys) {

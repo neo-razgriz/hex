@@ -286,6 +286,8 @@
     <string name="compact_german_detail">German QWERTZ without the ü, ö and ä keys; hold a, o or u for them</string>
     <string name="hungarian_qwerty">Hungarian QWERTY layout</string>
     <string name="hungarian_qwerty_detail">Hungarian on QWERTY instead of QWERTZ, the same held accents</string>
+    <string name="hide_emoji_key">Hide the emoji key</string>
+    <string name="hide_emoji_key_detail">Removes the emoji key on the letters and gives space its room. Nothing replaces it. The Emoji tool in Keyboard tools still opens emoji</string>
     <string name="emoji_on_enter">Emoji on Enter</string>
     <string name="emoji_on_enter_detail">Removes the emoji key on the letters and gives space its room. Hold Enter for emoji, as SwiftKey does</string>
     <string name="slide_layout">Slide space to switch layout</string>

@@ -128,6 +128,10 @@ internal class TypingPreferences(private val prefs: SharedPreferences) {
     var emojiOnEnter: Boolean
         get() = prefs.getBoolean(EMOJI_ON_ENTER, false)
         set(value) { prefs.edit().putBoolean(EMOJI_ON_ENTER, value).apply() }
+    /** Labs › Keyboard › Hide the emoji key: no emoji key on the letters, its room goes to space, and nothing replaces it. */
+    var hideEmojiKey: Boolean
+        get() = prefs.getBoolean(HIDE_EMOJI_KEY, false)
+        set(value) { prefs.edit().putBoolean(HIDE_EMOJI_KEY, value).apply() }
     /** Labs › Keyboard › Slide space to switch layout: a slide across the space bar switches the keyboard layout (right for the
      * next, left for the previous) among the layouts of the phone's languages, instead of moving the cursor. Off by default. */
     var slideLayout: Boolean
@@ -383,6 +387,7 @@ internal class TypingPreferences(private val prefs: SharedPreferences) {
         const val ARABIC_LAYOUT = "arabicLayout"
         const val HEBREW_LAYOUT = "hebrewLayout"
         const val EMOJI_ON_ENTER = "emojiOnEnter"
+        const val HIDE_EMOJI_KEY = "hideEmojiKey"
         const val SLIDE_LAYOUT = "slideLayout"
         const val RELEASE_TICKS = "releaseTicks"
         const val LEARN_WORDS = "learnWords"
