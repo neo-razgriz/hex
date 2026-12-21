@@ -307,6 +307,8 @@ internal class KeyboardEngine(
     fun updateSelection(oldSelStart: Int, oldSelEnd: Int, newSelStart: Int, newSelEnd: Int) {
         tracker.observe()
         selectionSeq++
+        // Where Hex itself had just put the cursor (its own typing): that report is no tap in the text.
+        val ownMove = selStart == newSelStart && selEnd == newSelEnd
         selStart = newSelStart; selEnd = newSelEnd
         dictated?.let { if (!undoable(it)) offerUndo(null) }
         if (oldSelStart != newSelStart || oldSelEnd != newSelEnd) {
@@ -346,7 +348,7 @@ internal class KeyboardEngine(
             // Labs › Keyboard › Edit a tapped word: once the cursor settles in a word, it goes to the word's end, the word is
             // underlined and its suggestions show, as SwiftKey's do.
             main?.removeCallbacks(reopenAtCaret)
-            if (newSelStart == newSelEnd && oldSelStart >= 0 && feedback.tapEditsWord) main?.postDelayed(reopenAtCaret, REOPEN_MS)
+            if (newSelStart == newSelEnd && oldSelStart >= 0 && !ownMove && feedback.tapEditsWord) main?.postDelayed(reopenAtCaret, REOPEN_MS)
             // The strip's Undo tool follows the autocorrection still being right before the cursor.
             if (feedback.keyboardTools && undo != null) surface?.toolsChanged()
         }
@@ -739,6 +741,8 @@ internal class KeyboardEngine(
         val w = word
         if (w == null || symbols || !text.single().isLetter()) { type(text); return }
         undo = null
+        // A word reopened for editing is composing text: a letter committed over it would replace it, so it is kept as text first.
+        endComposing()
         if (w.token.isEmpty()) {
             val b = takeHeldSpace(before())
             prefix = b.takeLast(40); w.reset(b)
