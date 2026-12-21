@@ -68,6 +68,21 @@ class KeyboardTest {
         Emulator.shot("space-slide")
     }
 
+    @Test fun switchingLayoutMidWordKeepsTheWord() {
+        Emulator.start("slideLayout" to true, "layout" to "he", "hebrewLayout" to true)
+        Emulator.openEditor()
+        Emulator.type("שלום")
+        val bar = Emulator.key(string(R.string.keyboard_space))!!.visibleBounds
+        device.swipe(bar.centerX(), bar.centerY(), bar.centerX() - bar.width() / 3, bar.centerY(), 20)
+        device.waitForIdle()
+        Thread.sleep(600)
+        Emulator.type("ab")
+        Thread.sleep(600)
+        Emulator.shot("mixed-word")
+        val text = Emulator.text()
+        assertTrue("the word was lost: \"$text\"", text.startsWith("שלום") && text.endsWith("ab"))
+    }
+
     @Test fun themesRedrawTheKeys() {
         Emulator.start("keyColors" to true, "keyColor" to "fluent")
         Emulator.openEditor()
