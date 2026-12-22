@@ -348,7 +348,10 @@ internal class KeyboardEngine(
             // Labs › Keyboard › Edit a tapped word: once the cursor settles in a word, it goes to the word's end, the word is
             // underlined and its suggestions show, as SwiftKey's do.
             main?.removeCallbacks(reopenAtCaret)
-            if (newSelStart == newSelEnd && oldSelStart >= 0 && !ownMove && feedback.tapEditsWord) main?.postDelayed(reopenAtCaret, REOPEN_MS)
+            if (newSelStart == newSelEnd && oldSelStart >= 0 && !ownMove && feedback.tapEditsWord) {
+                reopenFrom = if (oldSelStart == oldSelEnd) oldSelStart else -1
+                main?.postDelayed(reopenAtCaret, REOPEN_MS)
+            }
             // The strip's Undo tool follows the autocorrection still being right before the cursor.
             if (feedback.keyboardTools && undo != null) surface?.toolsChanged()
         }
@@ -926,8 +929,10 @@ internal class KeyboardEngine(
         return true
     }
 
+    // Where the cursor was before the tap that [reopenAtCaret] answers.
+    private var reopenFrom = -1
     private val reopenAtCaret = Runnable { reopenAtCaret() }
-    /** The cursor rests in or at the end of a word nobody is typing: the cursor moves to the word's end, the word becomes the
+    /** The cursor rests in or at the end of a word nobody is typing, having come from elsewhere: the cursor moves to the word's end, the word becomes the
      * composing (underlined) text, and its suggestions show. Not in a secure field, on the symbols, with a selection, while a
      * dictation, swipe or autocorrection is still undoable, or in a handle, path or number. */
     private fun reopenAtCaret() {
@@ -943,6 +948,9 @@ internal class KeyboardEngine(
         if (text.length > TypingWord.MAX_LENGTH) return
         val start = selStart - head.length
         val end = selStart + tail.length
+        // The cursor was already on this word and is now inside it: the tap is after a letter to edit, so it stays there
+        // (SwiftKey's first tap goes to the word's end, the next one into the word).
+        if (tail.isNotEmpty() && reopenFrom in start..end) return
         target.beginBatch()
         if (tail.isNotEmpty()) { recordExpectedCaret(end); target.setSelection(end, end) }
         target.setComposingRegion(start, end)

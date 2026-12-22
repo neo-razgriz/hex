@@ -83,6 +83,33 @@ class KeyboardTest {
         assertTrue("the word was lost: \"$text\"", text.startsWith("שלום") && text.endsWith("ab"))
     }
 
+    @Test fun aSecondTapOnAWordPutsTheCursorInsideIt() {
+        Emulator.start("autocorrect" to false, "tapEditsWord" to true)
+        val field = Emulator.openEditor()
+        Emulator.type("hello")
+        tap(string(R.string.keyboard_space))
+        Emulator.type("world")
+        // Near the start of "hello": the text begins at the field's left padding, on its first line.
+        val bounds = field.visibleBounds
+        fun tapHello() {
+            device.click(bounds.left + 50, bounds.top + 145)
+            Thread.sleep(1200) // Longer than a double tap, which would select the word.
+        }
+        tapHello()
+        Emulator.type("s")
+        assertEquals("the first tap did not go to the word's end", "hellos world", Emulator.text())
+        tap(string(R.string.keyboard_delete))
+        // Away from the word, to the end of the line, then twice on it.
+        device.click(bounds.right - 50, bounds.top + 145)
+        Thread.sleep(1200)
+        tapHello()
+        tapHello()
+        Emulator.type("x")
+        Emulator.shot("second-tap")
+        val word = Emulator.text().substringBefore(' ')
+        assertTrue("the second tap did not put the cursor inside the word: \"${Emulator.text()}\"", word.contains('x') && !word.endsWith("x"))
+    }
+
     @Test fun themesRedrawTheKeys() {
         Emulator.start("keyColors" to true, "keyColor" to "fluent")
         Emulator.openEditor()
